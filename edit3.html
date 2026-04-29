@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Manage Expenses</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Poppins + Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- SOFT LAVENDER LIGHT THEME ---------- */
+    :root {
+      --bg-lavender: #f6f5ff;
+      --card-white: #ffffff;
+      --accent-purple: #8b5cf6;
+      --accent-gold: #fbbf24;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --border-soft: #e9e6ff;
+      --input-bg: #f9f8ff;
+      --hover-purple: #7c3aed;
+      --shadow-card: 0 15px 30px -12px rgba(139, 92, 246, 0.15), 0 0 0 1px rgba(139, 92, 246, 0.05);
+      --shadow-hover: 0 20px 35px -15px rgba(139, 92, 246, 0.25), 0 0 0 1px rgba(139, 92, 246, 0.15);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-lavender);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .feature-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 2rem 4rem;
+    }
+
+    .feature-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .feature-header i {
+      font-size: 2.5rem;
+      color: var(--accent-purple);
+    }
+
+    .feature-header h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .budget-mini-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: flex-start;
+      margin-bottom: 2rem;
+    }
+
+    .budget-mini-card {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 1.2rem 2rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: var(--transition);
+    }
+
+    .budget-mini-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent-purple);
+    }
+
+    .budget-mini-card .label {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .budget-mini-card .label i {
+      color: var(--accent-purple);
+    }
+
+    .budget-mini-card .value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .budget-mini-card:first-child .value {
+      color: var(--accent-gold);
+    }
+
+    .search-section {
+      background: var(--card-white);
+      border-radius: 40px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .search-label {
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .search-label i {
+      color: var(--accent-purple);
+    }
+
+    .date-range {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .date-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--input-bg);
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .date-box span {
+      color: var(--text-secondary);
+    }
+
+    .date-box input {
+      border: none;
+      background: transparent;
+      padding: 0.5rem 0;
+      font-size: 0.95rem;
+      outline: none;
+      width: 130px;
+      color: var(--text-primary);
+    }
+
+    .date-box input::-webkit-calendar-picker-indicator {
+      filter: invert(0.5);
+      opacity: 0.5;
+    }
+
+    .clear-search {
+      background: rgba(139, 92, 246, 0.1);
+      border: none;
+      color: var(--accent-purple);
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .clear-search:hover {
+      background: var(--accent-purple);
+      color: white;
+    }
+
+    .edit-card {
+      background: rgba(139, 92, 246, 0.05);
+      border-radius: 36px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 2rem;
+      border: 2px solid var(--accent-purple);
+      display: none;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .edit-card.active {
+      display: block;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .edit-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .edit-title i {
+      color: var(--accent-purple);
+    }
+
+    .edit-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      flex: 1 1 160px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.8rem 1.2rem;
+      border-radius: 40px;
+      border: 1.5px solid var(--border-soft);
+      font-size: 0.95rem;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent-purple);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 0.8rem;
+      margin-left: auto;
+    }
+
+    .save-btn {
+      background: var(--accent-purple);
+      color: white;
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+    }
+
+    .save-btn:hover {
+      background: var(--hover-purple);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(139, 92, 246, 0.3);
+    }
+
+    .cancel-btn {
+      background: transparent;
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-secondary);
+      padding: 0.7rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cancel-btn:hover {
+      background: var(--input-bg);
+      border-color: var(--accent-purple);
+      color: var(--text-primary);
+    }
+
+    .table-wrapper {
+      background: var(--card-white);
+      border-radius: 36px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 1.2rem 0.8rem 1rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    td {
+      padding: 1rem 0.8rem;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-primary);
+    }
+
+    td:nth-child(4) {
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .category-badge {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--accent-purple);
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .edit-btn {
+      background: rgba(139, 92, 246, 0.1);
+      border: none;
+      color: var(--accent-purple);
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .edit-btn:hover {
+      background: var(--accent-purple);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .delete-btn {
+      background: rgba(251, 191, 36, 0.1);
+      border: none;
+      color: #b45309;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .delete-btn:hover {
+      background: #f59e0b;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 3rem;
+    }
+
+    .footer {
+      background: var(--card-white);
+      color: var(--text-secondary);
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { 
+      color: var(--text-primary); 
+      margin-bottom: 1rem; 
+      font-size: 1.1rem;
+    }
+
+    .footer-col a { 
+      color: var(--text-secondary); 
+      text-decoration: none; 
+      display: block; 
+      margin: 0.5rem 0; 
+      transition: var(--transition);
+    }
+
+    .footer-col a:hover { 
+      color: var(--accent-purple); 
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .social-icons i {
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .social-icons i:hover {
+      color: var(--accent-purple);
+      transform: translateY(-3px);
+    }
+
+    .copyright { 
+      text-align: center; 
+      padding-top: 3rem; 
+      color: var(--text-secondary); 
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 2rem;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-lavender);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-purple);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--hover-purple);
+    }
+
+    @media (max-width: 768px) {
+      .feature-header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .budget-mini-card .value {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="feature-container">
+      <div class="feature-header">
+        <i class="fas fa-edit"></i>
+        <h1>Edit & Delete Expenses</h1>
+      </div>
+
+      <div class="budget-mini-grid">
+        <div class="budget-mini-card">
+          <span class="label"><i class="fas fa-wallet"></i> Budget</span>
+          <span class="value" id="miniBudget">₹0</span>
+        </div>
+        <div class="budget-mini-card">
+          <span class="label"><i class="fas fa-credit-card"></i> Spent</span>
+          <span class="value" id="miniSpent">₹0</span>
+        </div>
+        <div class="budget-mini-card">
+          <span class="label"><i class="fas fa-piggy-bank"></i> Remaining</span>
+          <span class="value" id="miniRemaining">₹0</span>
+        </div>
+      </div>
+
+      <div class="search-section">
+        <div class="search-label">
+          <i class="fas fa-calendar-alt"></i> Filter by date range
+        </div>
+        <div class="date-range">
+          <div class="date-box">
+            <span>From:</span>
+            <input type="date" id="searchDateFrom">
+          </div>
+          <div class="date-box">
+            <span>To:</span>
+            <input type="date" id="searchDateTo">
+          </div>
+          <button class="clear-search" id="clearSearchBtn"><i class="fas fa-times"></i> Clear</button>
+        </div>
+      </div>
+
+      <div class="edit-card" id="editCard">
+        <div class="edit-title"><i class="fas fa-edit"></i> Edit Expense</div>
+        <div class="edit-form">
+          <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="editAmount" min="0" step="1">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="editCategory">
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Health">Health</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="editDesc" placeholder="e.g. Grocery">
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="editDate">
+          </div>
+          <div class="edit-actions">
+            <button class="save-btn" id="saveEditBtn"><i class="fas fa-save"></i> Save</button>
+            <button class="cancel-btn" id="cancelEditBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <h3 style="font-size:1.6rem; margin-bottom:1.2rem; color: var(--text-primary);">All expenses</h3>
+        <table id="expenseTable">
+          <thead>
+            <tr><th>Date</th><th>Category</th><th>Description</th><th>Amount (₹)</th><th>Actions</th> </thead>
+          <tbody id="expenseTableBody">
+            <tr class="empty-row"><td colspan="5">No expenses found. </tr>
+          </tbody>
+         </table>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker</div>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // ========== STORAGE KEYS ==========
+      const BUDGET_KEY = 'budgetwise_monthly_budget';
+      const EXPENSES_KEY = 'budgetwise_expenses_simple';
+
+      // ========== LOAD DATA FROM LOCALSTORAGE ==========
+      let monthlyBudget = 10000;
+      let allExpenses = [];
+
+      function loadData() {
+        // Load budget
+        const savedBudget = localStorage.getItem(BUDGET_KEY);
+        if (savedBudget !== null) {
+          monthlyBudget = parseInt(savedBudget) || 10000;
+        } else {
+          monthlyBudget = 10000;
+          localStorage.setItem(BUDGET_KEY, monthlyBudget);
+        }
+        
+        // Load expenses
+        const savedExpenses = localStorage.getItem(EXPENSES_KEY);
+        if (savedExpenses !== null) {
+          try {
+            allExpenses = JSON.parse(savedExpenses) || [];
+          } catch {
+            allExpenses = [];
+          }
+        } else {
+          allExpenses = [];
+          localStorage.setItem(EXPENSES_KEY, JSON.stringify(allExpenses));
+        }
+        
+        // Ensure amounts are numbers
+        allExpenses = allExpenses.map(exp => ({
+          ...exp,
+          amount: parseFloat(exp.amount) || 0
+        }));
+      }
+
+      // ========== SAVE DATA TO LOCALSTORAGE ==========
+      function saveData() {
+        localStorage.setItem(BUDGET_KEY, monthlyBudget);
+        localStorage.setItem(EXPENSES_KEY, JSON.stringify(allExpenses));
+      }
+
+      // ========== DOM ELEMENTS ==========
+      const miniBudget = document.getElementById('miniBudget');
+      const miniSpent = document.getElementById('miniSpent');
+      const miniRemaining = document.getElementById('miniRemaining');
+      const searchFrom = document.getElementById('searchDateFrom');
+      const searchTo = document.getElementById('searchDateTo');
+      const clearSearch = document.getElementById('clearSearchBtn');
+      const tbody = document.getElementById('expenseTableBody');
+      const editCard = document.getElementById('editCard');
+      const editAmount = document.getElementById('editAmount');
+      const editCategory = document.getElementById('editCategory');
+      const editDesc = document.getElementById('editDesc');
+      const editDate = document.getElementById('editDate');
+      const saveEditBtn = document.getElementById('saveEditBtn');
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+      let currentEditId = null;
+
+      // Set default search range
+      const today = new Date().toISOString().split('T')[0];
+      const lastMonth = new Date();
+      lastMonth.setDate(lastMonth.getDate() - 30);
+      searchFrom.value = lastMonth.toISOString().split('T')[0];
+      searchTo.value = today;
+
+      // ========== HELPER: get filtered expenses ==========
+      function getFilteredExpenses() {
+        const fromDate = searchFrom.value ? new Date(searchFrom.value) : null;
+        const toDate = searchTo.value ? new Date(searchTo.value) : null;
+        
+        if (!fromDate && !toDate) return allExpenses;
+        
+        return allExpenses.filter(exp => {
+          const expDateObj = new Date(exp.date);
+          if (fromDate && toDate) {
+            return expDateObj >= fromDate && expDateObj <= toDate;
+          } else if (fromDate) {
+            return expDateObj >= fromDate;
+          } else if (toDate) {
+            return expDateObj <= toDate;
+          }
+          return true;
+        });
+      }
+
+      // ========== REFRESH UI ==========
+      function refreshAll() {
+        const totalSpent = allExpenses.reduce((sum, e) => sum + e.amount, 0);
+        const remaining = monthlyBudget - totalSpent;
+
+        miniBudget.innerText = `₹${monthlyBudget.toLocaleString()}`;
+        miniSpent.innerText = `₹${totalSpent.toLocaleString()}`;
+        miniRemaining.innerText = `₹${remaining.toLocaleString()}`;
+
+        const filtered = getFilteredExpenses();
+        
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="5">No expenses match the date filter. </tr>`;
+        } else {
+          let rows = '';
+          [...filtered]
+            .sort((a,b) => new Date(b.date) - new Date(a.date))
+            .forEach(e => {
+              rows += `<tr data-id="${e.id}">
+                <td>${e.date}</td>
+                <td><span class="category-badge">${e.category}</span></td>
+                <td>${e.description}</td>
+                <td><strong>₹${e.amount}</strong></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="edit-btn" data-id="${e.id}"><i class="fas fa-edit"></i> Edit</button>
+                    <button class="delete-btn" data-id="${e.id}"><i class="fas fa-trash-alt"></i> Delete</button>
+                  </div>
+                </td>
+              </tr>`;
+            });
+          tbody.innerHTML = rows;
+        }
+
+        attachActionListeners();
+        saveData();
+      }
+
+      // ========== ATTACH EDIT/DELETE LISTENERS ==========
+      function attachActionListeners() {
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            openEditForm(id);
+          });
+        });
+
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            confirmDelete(id);
+          });
+        });
+      }
+
+      // ========== OPEN EDIT FORM ==========
+      function openEditForm(id) {
+        const expense = allExpenses.find(ex => ex.id === id);
+        if (!expense) return;
+
+        currentEditId = id;
+        editAmount.value = expense.amount;
+        editCategory.value = expense.category;
+        editDesc.value = expense.description;
+        editDate.value = expense.date;
+        editCard.classList.add('active');
+      }
+
+      // ========== SAVE EDIT ==========
+      function saveEdit() {
+        if (!currentEditId) return;
+
+        const amount = parseFloat(editAmount.value);
+        const category = editCategory.value;
+        const desc = editDesc.value.trim();
+        const date = editDate.value;
+
+        if (!date || isNaN(amount) || amount <= 0 || !desc) {
+          alert('Please fill all fields with valid values.');
+          return;
+        }
+
+        const index = allExpenses.findIndex(ex => ex.id === currentEditId);
+        if (index === -1) return;
+
+        allExpenses[index] = {
+          ...allExpenses[index],
+          amount: amount,
+          category: category,
+          description: desc,
+          date: date
+        };
+
+        refreshAll();
+        editCard.classList.remove('active');
+        currentEditId = null;
+      }
+
+      // ========== CONFIRM DELETE ==========
+      function confirmDelete(id) {
+        if (!confirm('Are you sure you want to delete this expense?')) return;
+
+        allExpenses = allExpenses.filter(ex => ex.id !== id);
+
+        if (currentEditId === id) {
+          editCard.classList.remove('active');
+          currentEditId = null;
+        }
+
+        refreshAll();
+      }
+
+      // ========== SEARCH ==========
+      searchFrom.addEventListener('change', refreshAll);
+      searchTo.addEventListener('change', refreshAll);
+      
+      clearSearch.addEventListener('click', () => {
+        const newFrom = new Date();
+        newFrom.setDate(newFrom.getDate() - 30);
+        searchFrom.value = newFrom.toISOString().split('T')[0];
+        searchTo.value = today;
+        refreshAll();
+      });
+
+      // ========== EDIT CARD CONTROLS ==========
+      saveEditBtn.addEventListener('click', saveEdit);
+      cancelEditBtn.addEventListener('click', () => {
+        editCard.classList.remove('active');
+        currentEditId = null;
+      });
+
+      // ========== INITIAL LOAD ==========
+      loadData();
+      refreshAll();
+
+      // ========== STORAGE EVENT LISTENER ==========
+      window.addEventListener('storage', (e) => {
+        if (e.key === BUDGET_KEY) {
+          monthlyBudget = parseInt(e.newValue) || 10000;
+        }
+        if (e.key === EXPENSES_KEY) {
+          try { allExpenses = JSON.parse(e.newValue) || []; } catch { allExpenses = []; }
+        }
+        refreshAll();
+        if (currentEditId) {
+          editCard.classList.remove('active');
+          currentEditId = null;
+        }
+      });
+
+      // Backup save on page unload
+      window.addEventListener('beforeunload', () => {
+        saveData();
+      });
+    })();
+  </script>
+</body>
+</html>

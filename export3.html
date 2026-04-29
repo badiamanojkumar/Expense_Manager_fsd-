@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Export Reports</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Poppins + Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- autoTable plugin for jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    /* ---------- SOFT LAVENDER LIGHT THEME ---------- */
+    :root {
+      --bg-lavender: #f6f5ff;        /* light lavender background */
+      --card-white: #ffffff;           /* pure white cards */
+      --accent-purple: #8b5cf6;        /* soft purple primary */
+      --accent-gold: #fbbf24;          /* gold for highlights */
+      --text-primary: #1f2937;         /* dark gray text */
+      --text-secondary: #6b7280;        /* medium gray */
+      --border-soft: #e9e6ff;           /* soft lavender border */
+      --input-bg: #f9f8ff;              /* very light lavender for inputs */
+      --hover-purple: #7c3aed;           /* darker purple for hover */
+      --shadow-card: 0 15px 30px -12px rgba(139, 92, 246, 0.15), 0 0 0 1px rgba(139, 92, 246, 0.05);
+      --shadow-hover: 0 20px 35px -15px rgba(139, 92, 246, 0.25), 0 0 0 1px rgba(139, 92, 246, 0.15);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-lavender);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .export-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      flex: 1;
+    }
+
+    /* header */
+    .export-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .export-header h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .export-header h1 i {
+      color: var(--accent-purple);
+    }
+
+    .live-badge {
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      color: var(--accent-purple);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--border-soft);
+    }
+
+    .live-badge i {
+      color: #10b981;
+      font-size: 0.6rem;
+    }
+
+    /* action buttons */
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .export-btn {
+      background: var(--card-white);
+      border: 2px solid var(--accent-purple);
+      color: var(--accent-purple);
+      padding: 1rem 2.5rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .export-btn:hover {
+      background: var(--accent-purple);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .export-btn i {
+      font-size: 1.2rem;
+    }
+
+    .export-btn.pdf {
+      background: var(--card-white);
+      border-color: var(--accent-gold);
+      color: #b45309;
+    }
+
+    .export-btn.pdf:hover {
+      background: var(--accent-gold);
+      color: white;
+      border-color: var(--accent-gold);
+    }
+
+    /* summary card */
+    .summary-card {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 1.5rem 2rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .summary-item i {
+      font-size: 2rem;
+      color: var(--accent-purple);
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.8rem;
+      border-radius: 20px;
+    }
+
+    .summary-item .info .label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-item .info .value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Gold highlight for total amount */
+    .summary-item:last-child .value {
+      color: var(--accent-gold);
+    }
+
+    /* table card */
+    .table-card {
+      background: var(--card-white);
+      border-radius: 36px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      overflow-x: auto;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .table-header h2 {
+      font-size: 1.6rem;
+      color: var(--text-primary);
+    }
+
+    .table-header h2 i {
+      color: var(--accent-purple);
+    }
+
+    .record-count {
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      color: var(--accent-purple);
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 1.2rem 0.8rem 1rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    td {
+      padding: 1rem 0.8rem;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-primary);
+    }
+
+    /* Gold highlight for amount column */
+    td:last-child {
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .category-badge {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--accent-purple);
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 3rem;
+    }
+
+    /* footer */
+    .footer {
+      background: var(--card-white);
+      color: var(--text-secondary);
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { 
+      color: var(--text-primary); 
+      margin-bottom: 1rem; 
+      font-size: 1.1rem;
+    }
+
+    .footer-col a { 
+      color: var(--text-secondary); 
+      text-decoration: none; 
+      display: block; 
+      margin: 0.5rem 0; 
+      transition: var(--transition);
+    }
+
+    .footer-col a:hover { 
+      color: var(--accent-purple); 
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .social-icons i {
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .social-icons i:hover {
+      color: var(--accent-purple);
+      transform: translateY(-3px);
+    }
+
+    .copyright { 
+      text-align: center; 
+      padding-top: 3rem; 
+      color: var(--text-secondary); 
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 2rem;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-lavender);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-purple);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--hover-purple);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .export-header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .summary-item .value {
+        font-size: 1.4rem;
+      }
+      
+      .export-btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="export-container">
+      <!-- Header -->
+      <div class="export-header">
+        <h1><i class="fas fa-download"></i> Export Reports</h1>
+        <div class="live-badge">
+          <i class="fas fa-circle"></i> LIVE
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="export-btn" id="exportCSVBtn">
+          <i class="fas fa-file-csv"></i> Export as CSV
+        </button>
+        <button class="export-btn pdf" id="exportPDFBtn">
+          <i class="fas fa-file-pdf"></i> Export as PDF
+        </button>
+      </div>
+
+      <!-- Summary Card -->
+      <div class="summary-card" id="summaryCard">
+        <div class="summary-item">
+          <i class="fas fa-receipt"></i>
+          <div class="info">
+            <div class="label">Total Transactions</div>
+            <div class="value" id="totalTransactions">0</div>
+          </div>
+        </div>
+        <div class="summary-item">
+          <i class="fas fa-rupee-sign"></i>
+          <div class="info">
+            <div class="label">Total Amount</div>
+            <div class="value" id="totalAmount">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Table Preview -->
+      <div class="table-card">
+        <div class="table-header">
+          <h2><i class="fas fa-table"></i> Expense Data Preview</h2>
+          <span class="record-count" id="recordCount">0 records</span>
+        </div>
+        <table id="expenseTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount (₹)</th>
+             </thead>
+          <tbody id="expenseTableBody">
+            <tr class="empty-row"><td colspan="4">Loading expenses... </tr>
+          </tbody>
+         </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker</div>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // ========== STORAGE KEY (must match other pages) ==========
+      const EXPENSES_KEY = 'budgetwise_expenses_simple';
+
+      // ========== GLOBAL VARIABLES ==========
+      let allExpenses = [];
+
+      // DOM elements
+      const totalTransactionsEl = document.getElementById('totalTransactions');
+      const totalAmountEl = document.getElementById('totalAmount');
+      const recordCountEl = document.getElementById('recordCount');
+      const tbody = document.getElementById('expenseTableBody');
+      const exportCSVBtn = document.getElementById('exportCSVBtn');
+      const exportPDFBtn = document.getElementById('exportPDFBtn');
+
+      // ========== LOAD DATA FROM LOCALSTORAGE ==========
+      function loadExpenses() {
+        const stored = localStorage.getItem(EXPENSES_KEY);
+        if (stored !== null) {
+          try {
+            allExpenses = JSON.parse(stored) || [];
+          } catch {
+            allExpenses = [];
+          }
+        } else {
+          // Initialize with empty array if no data exists
+          allExpenses = [];
+          localStorage.setItem(EXPENSES_KEY, JSON.stringify(allExpenses));
+        }
+        // ensure amounts are numbers
+        allExpenses = allExpenses.map(exp => ({
+          ...exp,
+          amount: parseFloat(exp.amount) || 0
+        }));
+      }
+
+      // ========== SAVE DATA TO LOCALSTORAGE ==========
+      function saveData() {
+        localStorage.setItem(EXPENSES_KEY, JSON.stringify(allExpenses));
+      }
+
+      // ========== UPDATE UI ==========
+      function refreshUI() {
+        loadExpenses();
+        
+        const totalAmount = allExpenses.reduce((sum, e) => sum + e.amount, 0);
+        totalTransactionsEl.innerText = allExpenses.length;
+        totalAmountEl.innerText = `₹${totalAmount.toLocaleString()}`;
+        recordCountEl.innerText = `${allExpenses.length} records`;
+
+        // Render table
+        if (allExpenses.length === 0) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No expenses to display. </tr>`;
+        } else {
+          // Sort by date descending for preview
+          const sorted = [...allExpenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+          let rows = '';
+          sorted.forEach(exp => {
+            rows += `<tr>
+              <td>${exp.date}</td>
+              <td><span class="category-badge">${exp.category}</span></td>
+              <td>${exp.description}</td>
+              <td><strong>₹${exp.amount}</strong></td>
+            </tr>`;
+          });
+          tbody.innerHTML = rows;
+        }
+        
+        // Save to localStorage to ensure consistency
+        saveData();
+      }
+
+      // ========== EXPORT TO CSV ==========
+      function exportCSV() {
+        if (allExpenses.length === 0) {
+          alert('No expenses to export.');
+          return;
+        }
+
+        // Define CSV headers
+        const headers = ['Date', 'Category', 'Description', 'Amount'];
+        
+        // Convert expenses to CSV rows
+        const rows = allExpenses.map(exp => [
+          exp.date,
+          exp.category,
+          exp.description,
+          exp.amount
+        ]);
+
+        // Combine headers and rows
+        const csvContent = [
+          headers.join(','),
+          ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+        ].join('\n');
+
+        // Create download link
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'expenses.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      // ========== EXPORT TO PDF ==========
+      function exportPDF() {
+        if (allExpenses.length === 0) {
+          alert('No expenses to export.');
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Title with lavender theme color
+        doc.setFontSize(20);
+        doc.setTextColor(139, 92, 246); // #8b5cf6
+        doc.text('Expense Report', 14, 22);
+        
+        // Subtitle
+        doc.setFontSize(12);
+        doc.setTextColor(107, 114, 128); // #6b7280
+        doc.text('BudgetWise – Smart Expense Tracker', 14, 32);
+
+        // Generation date
+        const today = new Date().toLocaleDateString();
+        doc.setFontSize(10);
+        doc.text(`Generated on: ${today}`, 14, 40);
+
+        // Prepare table data
+        const headers = [['Date', 'Category', 'Description', 'Amount (₹)']];
+        const data = allExpenses.map(exp => [
+          exp.date,
+          exp.category,
+          exp.description,
+          `₹${exp.amount}`
+        ]);
+
+        // Add total row
+        const totalAmount = allExpenses.reduce((sum, e) => sum + e.amount, 0);
+        
+        // Generate table using autoTable with lavender theme
+        doc.autoTable({
+          head: headers,
+          body: data,
+          startY: 48,
+          theme: 'striped',
+          headStyles: { fillColor: [139, 92, 246], textColor: [255, 255, 255] },
+          alternateRowStyles: { fillColor: [246, 245, 255] },
+          foot: [['', '', 'Total:', `₹${totalAmount}`]],
+          footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: 'bold' }
+        });
+
+        // Save PDF
+        doc.save('expenses-report.pdf');
+      }
+
+      // ========== EVENT LISTENERS ==========
+      exportCSVBtn.addEventListener('click', exportCSV);
+      exportPDFBtn.addEventListener('click', exportPDF);
+
+      // ========== REAL-TIME SYNC ==========
+      window.addEventListener('storage', (e) => {
+        if (e.key === EXPENSES_KEY) {
+          refreshUI();
+        }
+      });
+
+      let lastExpensesJson = JSON.stringify(allExpenses);
+      setInterval(() => {
+        const currentJson = localStorage.getItem(EXPENSES_KEY) || '[]';
+        if (currentJson !== lastExpensesJson) {
+          lastExpensesJson = currentJson;
+          refreshUI();
+        }
+      }, 600);
+
+      window.addEventListener('focus', refreshUI);
+
+      // Backup save on page unload
+      window.addEventListener('beforeunload', () => {
+        saveData();
+      });
+
+      // ========== INIT ==========
+      refreshUI();
+    })();
+  </script>
+</body>
+</html>

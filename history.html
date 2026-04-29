@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Expense History</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      flex: 1;
+    }
+
+    /* header */
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .history-header h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #0b4f9c, #2b7fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .live-badge {
+      background: #e6f0ff;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      color: #1e4fd9;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* summary cards */
+    .summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 28px;
+      padding: 1.5rem 2.5rem;
+      box-shadow: 0 10px 20px -10px rgba(0,79,158,0.15);
+      flex: 1 1 200px;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .summary-card i {
+      font-size: 2.2rem;
+      color: #1e4fd9;
+      background: #e6f0ff;
+      padding: 1rem;
+      border-radius: 24px;
+    }
+
+    .summary-info .label {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 0.3rem;
+    }
+
+    .summary-info .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* filter bar */
+    .filter-bar {
+      background: white;
+      border-radius: 60px;
+      padding: 0.8rem 1.2rem 0.8rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 20px -10px #94a3b8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .search-wrapper {
+      flex: 2 1 300px;
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border-radius: 40px;
+      padding: 0.3rem 0.3rem 0.3rem 1.2rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .search-wrapper i {
+      color: #94a3b8;
+    }
+
+    .search-wrapper input {
+      border: none;
+      background: transparent;
+      padding: 0.7rem 0.5rem;
+      width: 100%;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .filter-dropdown {
+      flex: 1 1 180px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #f8fafc;
+      border-radius: 40px;
+      padding: 0.3rem 0.3rem 0.3rem 1.2rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .filter-dropdown select {
+      border: none;
+      background: transparent;
+      padding: 0.7rem 0.2rem;
+      width: 100%;
+      font-size: 0.95rem;
+      outline: none;
+      color: #1e293b;
+      font-weight: 500;
+    }
+
+    .clear-filters {
+      background: #e6f0ff;
+      border: none;
+      color: #1e4fd9;
+      padding: 0.6rem 1.8rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .clear-filters:hover {
+      background: #cddfff;
+    }
+
+    /* table card with scroll */
+    .table-card {
+      background: white;
+      border-radius: 40px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 35px -16px #1e293b30;
+    }
+
+    .table-scroll {
+      max-height: 500px;
+      overflow-y: auto;
+      border-radius: 24px;
+      scrollbar-width: thin;
+      scrollbar-color: #1e4fd9 #e2e8f0;
+    }
+
+    .table-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #1e4fd9;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: white;
+      text-align: left;
+      padding: 1.2rem 0.8rem 1rem;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-bottom: 2px solid #e2e8f0;
+      z-index: 10;
+    }
+
+    td {
+      padding: 1.2rem 0.8rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .category-badge {
+      background: #e6f0ff;
+      color: #1e4fd9;
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: #94a3b8;
+      padding: 3rem;
+    }
+
+    /* footer */
+    .footer {
+      background: #0f1829;
+      color: #cad5e2;
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { color: white; margin-bottom: 1rem; }
+    .footer-col a { color: #a0b3d9; text-decoration: none; display: block; margin: 0.5rem 0; }
+    .footer-col a:hover { color: white; }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+    }
+    .copyright { text-align: center; padding-top: 3rem; color: #7485a3; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="history-container">
+      <!-- Header -->
+      <div class="history-header">
+        <h1><i class="fas fa-history" style="color:#1e4fd9;"></i> Expense History</h1>
+        <div class="live-badge">
+          <i class="fas fa-circle" style="color:#10b981; font-size:0.6rem;"></i> LIVE
+        </div>
+      </div>
+
+      <!-- Summary Cards (real data) -->
+      <div class="summary-grid">
+        <div class="summary-card">
+          <i class="fas fa-exchange-alt"></i>
+          <div class="summary-info">
+            <div class="label">Total Transactions</div>
+            <div class="value" id="totalTransactions">0</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <i class="fas fa-rupee-sign"></i>
+          <div class="summary-info">
+            <div class="label">Total Spent</div>
+            <div class="value" id="totalSpent">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrapper">
+          <i class="fas fa-search" style="margin-right:0.5rem;"></i>
+          <input type="text" id="searchInput" placeholder="Search by category, description or date...">
+        </div>
+        <div class="filter-dropdown">
+          <i class="fas fa-filter" style="color:#1e4fd9;"></i>
+          <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health">Health</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+        <button class="clear-filters" id="clearFiltersBtn"><i class="fas fa-times"></i> Clear</button>
+      </div>
+
+      <!-- Scrollable Expense Table -->
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody">
+              <tr class="empty-row"><td colspan="4">Loading expenses...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker</div>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // ========== STORAGE KEY (must match other pages) ==========
+      const EXPENSES_KEY = 'budgetwise_expenses_simple';
+
+      // ========== GLOBAL VARIABLES ==========
+      let allExpenses = [];           // all expenses from storage
+      let filteredExpenses = [];      // after search & category filter
+
+      // DOM elements
+      const totalTransactionsEl = document.getElementById('totalTransactions');
+      const totalSpentEl = document.getElementById('totalSpent');
+      const tbody = document.getElementById('expenseTableBody');
+      const searchInput = document.getElementById('searchInput');
+      const categoryFilter = document.getElementById('categoryFilter');
+      const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+
+      // ========== LOAD REAL EXPENSES FROM LOCAL STORAGE ==========
+      function loadExpenses() {
+        const stored = localStorage.getItem(EXPENSES_KEY);
+        if (stored) {
+          try {
+            allExpenses = JSON.parse(stored) || [];
+          } catch {
+            allExpenses = [];
+          }
+        } else {
+          allExpenses = [];
+        }
+        // Ensure amounts are numbers
+        allExpenses = allExpenses.map(exp => ({
+          ...exp,
+          amount: parseFloat(exp.amount) || 0
+        }));
+      }
+
+      // ========== APPLY FILTERS (search text + category) ==========
+      function applyFilters() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const category = categoryFilter.value;
+
+        filteredExpenses = allExpenses.filter(exp => {
+          // Category filter
+          if (category !== 'all' && exp.category !== category) {
+            return false;
+          }
+
+          // Search filter (category, description, date)
+          if (searchTerm !== '') {
+            const inCategory = exp.category.toLowerCase().includes(searchTerm);
+            const inDesc = exp.description.toLowerCase().includes(searchTerm);
+            const inDate = exp.date.includes(searchTerm); // simple date string match
+            return inCategory || inDesc || inDate;
+          }
+
+          return true;
+        });
+
+        // Sort by date descending (most recent first)
+        filteredExpenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+      }
+
+      // ========== UPDATE SUMMARY CARDS ==========
+      function updateSummary() {
+        const total = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
+        totalTransactionsEl.innerText = filteredExpenses.length;
+        totalSpentEl.innerText = `₹${total.toLocaleString()}`;
+      }
+
+      // ========== RENDER TABLE ==========
+      function renderTable() {
+        if (filteredExpenses.length === 0) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No expenses match your filters.</td></tr>`;
+          return;
+        }
+
+        let rows = '';
+        filteredExpenses.forEach(exp => {
+          rows += `<tr>
+            <td>${exp.date}</td>
+            <td><span class="category-badge">${exp.category}</span></td>
+            <td>${exp.description}</td>
+            <td><strong>₹${exp.amount}</strong></td>
+          </tr>`;
+        });
+        tbody.innerHTML = rows;
+      }
+
+      // ========== REFRESH ALL UI (load, filter, update, render) ==========
+      function refreshAll() {
+        loadExpenses();
+        applyFilters();
+        updateSummary();
+        renderTable();
+      }
+
+      // ========== EVENT LISTENERS FOR FILTERS ==========
+      searchInput.addEventListener('input', refreshAll);
+      categoryFilter.addEventListener('change', refreshAll);
+      
+      clearFiltersBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        categoryFilter.value = 'all';
+        refreshAll();
+      });
+
+      // ========== REAL-TIME SYNC WITH LOCAL STORAGE ==========
+      // Listen for changes from other tabs/windows
+      window.addEventListener('storage', (e) => {
+        if (e.key === EXPENSES_KEY) {
+          refreshAll();
+        }
+      });
+
+      // Polling for same-tab changes (when add/edit/delete in same tab)
+      let lastExpensesJson = JSON.stringify(allExpenses);
+      setInterval(() => {
+        const currentJson = localStorage.getItem(EXPENSES_KEY) || '[]';
+        if (currentJson !== lastExpensesJson) {
+          lastExpensesJson = currentJson;
+          refreshAll();
+        }
+      }, 600); // check every 600ms
+
+      // Refresh when page gains focus
+      window.addEventListener('focus', refreshAll);
+
+      // ========== INIT ==========
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

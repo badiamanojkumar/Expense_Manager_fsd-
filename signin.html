@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Sign In</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e4fd9 0%, #4d7fff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Login Card */
+    .login-container {
+      max-width: 460px;
+      width: 100%;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+      animation: slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Header */
+    .login-header {
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: white;
+    }
+
+    .login-header .logo {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .login-header p {
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    /* Form Container */
+    .login-form {
+      padding: 2.5rem;
+    }
+
+    /* Form Groups */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #1e293b;
+      font-size: 0.9rem;
+    }
+
+    .form-group label i {
+      color: #1e4fd9;
+      margin-right: 0.5rem;
+      width: 18px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 1rem;
+      transition: all 0.3s;
+      background: white;
+      color: #1e293b;
+    }
+
+    .input-wrapper input:focus {
+      border-color: #1e4fd9;
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(30, 79, 217, 0.1);
+    }
+
+    .input-wrapper .toggle-password {
+      position: absolute;
+      right: 1.2rem;
+      cursor: pointer;
+      color: #1e4fd9;
+      font-size: 1.1rem;
+    }
+
+    /* Remember Me & Forgot Password */
+    .row-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .remember-me input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #1e4fd9;
+      cursor: pointer;
+    }
+
+    .remember-me span {
+      color: #475569;
+      font-size: 0.95rem;
+    }
+
+    .forgot-link {
+      color: #1e4fd9;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .forgot-link:hover {
+      color: #0f3cb0;
+      text-decoration: underline;
+    }
+
+    /* Sign In Button */
+    .signin-btn {
+      width: 100%;
+      padding: 1.2rem;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 1rem;
+    }
+
+    .signin-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(30, 79, 217, 0.3);
+    }
+
+    /* Create Account Button */
+    .create-account-btn {
+      width: 100%;
+      padding: 1.2rem;
+      background: transparent;
+      border: 2px solid #1e4fd9;
+      color: #1e4fd9;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .create-account-btn:hover {
+      background: #1e4fd9;
+      color: white;
+    }
+
+    /* Message Box */
+    .message {
+      padding: 1rem 1.2rem;
+      border-radius: 16px;
+      margin: 1.5rem 0;
+      display: none;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.95rem;
+    }
+
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: flex;
+    }
+
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: flex;
+    }
+
+    .message i {
+      font-size: 1.1rem;
+    }
+
+    /* Error text */
+    .error-text {
+      color: #dc3545;
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .error-text.show {
+      display: block;
+    }
+
+    /* Footer */
+    .login-footer {
+      text-align: center;
+      padding: 1.5rem 2rem 2rem;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      border-top: 1px solid #eef2f6;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .login-form {
+        padding: 1.5rem;
+      }
+      
+      .row-options {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-header">
+      <div class="logo">BudgetWise</div>
+      <p>Welcome back! Sign in to your account</p>
+    </div>
+
+    <div class="login-form">
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="return false;">
+        <!-- Phone or Email -->
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Phone Number or Email</label>
+          <div class="input-wrapper">
+            <input type="text" id="loginIdentifier" placeholder="Enter your phone or email">
+          </div>
+          <div class="error-text" id="identifierError">Please enter your phone number or email</div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="loginPassword" placeholder="Enter your password">
+            <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+          </div>
+          <div class="error-text" id="passwordError">Please enter your password</div>
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="row-options">
+          <label class="remember-me">
+            <input type="checkbox" id="rememberMe">
+            <span>Remember me</span>
+          </label>
+          <a href="#" class="forgot-link">Forgot Password?</a>
+        </div>
+
+        <!-- Message Display -->
+        <div class="message" id="messageBox">
+          <i class="fas" id="messageIcon"></i>
+          <span id="messageText"></span>
+        </div>
+
+        <!-- Sign In Button -->
+        <button type="submit" class="signin-btn" id="signinBtn">
+          <i class="fas fa-sign-in-alt" style="margin-right: 0.5rem;"></i>Sign In
+        </button>
+
+        <!-- Create Account Button -->
+        <button type="button" class="create-account-btn" id="createAccountBtn">
+          <i class="fas fa-user-plus" style="margin-right: 0.5rem;"></i>Create Free Account
+        </button>
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      © 2025 BudgetWise – Smart Expense Tracker
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // DOM Elements
+      const loginForm = document.getElementById('loginForm');
+      const identifier = document.getElementById('loginIdentifier');
+      const password = document.getElementById('loginPassword');
+      const identifierError = document.getElementById('identifierError');
+      const passwordError = document.getElementById('passwordError');
+      const togglePassword = document.getElementById('togglePassword');
+      const signinBtn = document.getElementById('signinBtn');
+      const createAccountBtn = document.getElementById('createAccountBtn');
+      const messageBox = document.getElementById('messageBox');
+      const messageIcon = document.getElementById('messageIcon');
+      const messageText = document.getElementById('messageText');
+      const rememberMe = document.getElementById('rememberMe');
+
+      // Toggle password visibility
+      togglePassword.addEventListener('click', () => {
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        togglePassword.classList.toggle('fa-eye');
+        togglePassword.classList.toggle('fa-eye-slash');
+      });
+
+      // Helper: show message
+      function showMessage(text, type) {
+        messageIcon.className = 'fas';
+        if (type === 'success') {
+          messageIcon.classList.add('fa-check-circle');
+        } else if (type === 'error') {
+          messageIcon.classList.add('fa-exclamation-circle');
+        } else {
+          messageIcon.classList.add('fa-info-circle');
+        }
+        messageText.textContent = text;
+        messageBox.className = `message ${type}`;
+      }
+
+      // Clear messages
+      function clearMessage() {
+        messageBox.className = 'message';
+      }
+
+      // Validate form
+      function validateForm() {
+        let isValid = true;
+
+        // Identifier validation
+        if (!identifier.value.trim()) {
+          identifierError.classList.add('show');
+          isValid = false;
+        } else {
+          identifierError.classList.remove('show');
+        }
+
+        // Password validation
+        if (!password.value.trim()) {
+          passwordError.classList.add('show');
+          isValid = false;
+        } else {
+          passwordError.classList.remove('show');
+        }
+
+        return isValid;
+      }
+
+      // Handle Sign In
+      signinBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        clearMessage();
+
+        if (!validateForm()) {
+          return;
+        }
+
+        const identifierValue = identifier.value.trim();
+        const passwordValue = password.value;
+
+        // Get users from localStorage
+        const users = JSON.parse(localStorage.getItem('budgetwise_users')) || [];
+
+        // Check if user exists (by phone or email - but our signup only stores phone, we'll check both)
+        // For demo, we'll check if identifier matches phone OR if it matches a demo email format
+        let foundUser = null;
+
+        // First check by phone (exact match)
+        foundUser = users.find(u => u.phone === identifierValue);
+
+        // If not found, check if identifier matches a demo pattern (for testing)
+        // This allows using email format for testing
+        if (!foundUser && identifierValue.includes('@')) {
+          // In a real app, you'd have email field. For demo, we'll accept any email if a user exists
+          // and password matches (using first user for demo)
+          if (users.length > 0 && users[0].password === btoa(passwordValue)) {
+            foundUser = users[0];
+          }
+        }
+
+        // Verify password if user found
+        if (foundUser) {
+          // Passwords are stored as base64 (simple encoding for demo)
+          if (foundUser.password === btoa(passwordValue)) {
+            // Success
+            showMessage('Login successful! Redirecting to dashboard...', 'success');
+
+            // Handle remember me
+            if (rememberMe.checked) {
+              // In a real app, you'd set a persistent session
+              localStorage.setItem('budgetwise_remember', 'true');
+            }
+
+            // Set current user session
+            localStorage.setItem('budgetwise_current_user', JSON.stringify({
+              id: foundUser.id,
+              name: foundUser.name,
+              phone: foundUser.phone,
+              monthlyBudget: foundUser.monthlyBudget || 70000
+            }));
+
+            // Redirect after delay
+            setTimeout(() => {
+              window.location.href = 'home.html';
+            }, 1500);
+          } else {
+            showMessage('Invalid password. Please try again.', 'error');
+          }
+        } else {
+          showMessage('No account found with this phone/email. Please create an account.', 'error');
+        }
+      });
+
+      // Create Account button redirect
+      createAccountBtn.addEventListener('click', () => {
+        window.location.href = 'signup.html';
+      });
+
+      // Handle Enter key
+      loginForm.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          signinBtn.click();
+        }
+      });
+
+      // Prefill with remembered user if any (optional)
+      const remembered = localStorage.getItem('budgetwise_remember');
+      if (remembered === 'true') {
+        // In a real app, you'd prefill something
+        // For demo, just check the box
+        rememberMe.checked = true;
+      }
+    })();
+  </script>
+</body>
+</html>

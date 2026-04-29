@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Smart Expense Tracker</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Poppins + Inter for modern look -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- SOFT LAVENDER LIGHT THEME ---------- */
+    :root {
+      --bg-lavender: #f6f5ff;
+      --card-white: #ffffff;
+      --accent-purple: #8b5cf6;
+      --accent-gold: #fbbf24;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --border-soft: #e9e6ff;
+      --input-bg: #f9f8ff;
+      --hover-purple: #7c3aed;
+      --shadow-card: 0 15px 30px -12px rgba(139, 92, 246, 0.15), 0 0 0 1px rgba(139, 92, 246, 0.05);
+      --shadow-hover: 0 20px 35px -15px rgba(139, 92, 246, 0.25), 0 0 0 1px rgba(139, 92, 246, 0.15);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-lavender);
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* ---------- NAVIGATION ---------- */
+    .navbar {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.03em;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -4px;
+      left: 0;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-gold));
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Dynamic Auth Button */
+    .auth-btn {
+      background: var(--accent-purple);
+      color: white !important;
+      padding: 0.6rem 1.8rem;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .auth-btn:hover {
+      background: var(--hover-purple);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(139, 92, 246, 0.3);
+    }
+
+    .auth-btn::after {
+      display: none;
+    }
+
+    .profile-btn {
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      padding: 0.5rem 1.5rem;
+      gap: 10px;
+    }
+
+    .profile-wrapper {
+      position: relative;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 12px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      min-width: 240px;
+      padding: 0.8rem 0;
+      border: 1px solid var(--border-soft);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .profile-wrapper:hover .profile-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      padding: 0.7rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-lavender);
+    }
+
+    .dropdown-item i {
+      width: 20px;
+      color: var(--accent-purple);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 0.5rem 0;
+    }
+
+    .user-email-small {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      padding: 0.5rem 1.5rem;
+      border-bottom: 1px solid var(--border-soft);
+      word-break: break-all;
+    }
+
+    .user-name-dropdown {
+      padding: 0.5rem 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      background: linear-gradient(145deg, #f0ebff, #f9f7ff);
+      padding: 5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 70% 30%, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4rem;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .hero-content {
+      flex: 1 1 500px;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-content p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      margin: 2.5rem 0;
+    }
+
+    .hero-stat-item {
+      text-align: left;
+    }
+
+    .hero-stat-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      display: block;
+      color: var(--accent-gold);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-stat-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-btn-primary {
+      background: var(--accent-purple);
+      color: white;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+    }
+
+    .hero-btn-primary:hover {
+      background: var(--hover-purple);
+      transform: translateY(-2px);
+    }
+
+    .hero-btn-outline {
+      background: transparent;
+      border: 2px solid var(--accent-purple);
+      color: var(--text-primary);
+      padding: 1rem 2.5rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .hero-btn-outline:hover {
+      background: rgba(139, 92, 246, 0.05);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+
+    .hero-image {
+      flex: 1 1 400px;
+      background: white;
+      border-radius: 30px;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+
+    .feature-showcase {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .showcase-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: var(--transition);
+      padding: 0.5rem;
+      border-radius: 16px;
+    }
+
+    .showcase-item:hover {
+      transform: translateX(8px);
+      background: rgba(139, 92, 246, 0.04);
+    }
+
+    .showcase-item i {
+      font-size: 1.5rem;
+      background: white;
+      padding: 1rem;
+      border-radius: 18px;
+      color: var(--accent-purple);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Features Section */
+    .features-section {
+      max-width: 1280px;
+      margin: 4rem auto;
+      padding: 2rem 2rem;
+      scroll-margin-top: 80px;
+    }
+
+    .section-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      margin-bottom: 3rem;
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1200px) { .features-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .features-grid { grid-template-columns: 1fr; } }
+
+    .feature-card {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 2rem 1.5rem;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-purple), var(--accent-gold), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .feature-card:hover::before {
+      transform: translateX(100%);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent-purple);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #f0ebff, white);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border-soft);
+    }
+
+    .feature-icon i {
+      font-size: 1.8rem;
+      color: var(--accent-purple);
+    }
+
+    .feature-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      color: var(--text-secondary);
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+    }
+
+    .feature-list {
+      list-style: none;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .feature-list li i {
+      color: var(--accent-gold);
+    }
+
+    /* Testimonials */
+    .testimonials {
+      background: white;
+      padding: 4rem 2rem;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .testimonials-container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .testimonials h2 {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) { .testimonials-grid { grid-template-columns: 1fr; } }
+
+    .testimonial-card {
+      background: var(--bg-lavender);
+      border-radius: 28px;
+      padding: 2rem;
+      border: 1px solid var(--border-soft);
+      transition: var(--transition);
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .testimonial-card i {
+      color: var(--accent-purple);
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .testimonial-card p {
+      font-style: italic;
+      margin-bottom: 1.5rem;
+      color: var(--text-secondary);
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .author-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+    }
+
+    /* About Section */
+    .about-section {
+      max-width: 1280px;
+      margin: 4rem auto;
+      padding: 2rem;
+      scroll-margin-top: 80px;
+    }
+
+    .about-grid {
+      display: flex;
+      gap: 4rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .about-content {
+      flex: 1 1 500px;
+    }
+
+    .about-content h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-content p {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .about-stats {
+      display: flex;
+      gap: 3rem;
+      margin: 2.5rem 0;
+    }
+
+    .about-stat {
+      text-align: center;
+    }
+
+    .about-stat .number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      display: block;
+    }
+
+    .about-stat .label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .about-image {
+      flex: 1 1 400px;
+      background: white;
+      border-radius: 40px;
+      padding: 3rem 2rem;
+      text-align: center;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+
+    .about-image i {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      color: var(--accent-purple);
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: white;
+      border-radius: 50px;
+      max-width: 1280px;
+      margin: 4rem auto;
+      padding: 5rem 3rem;
+      text-align: center;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.04) 0%, transparent 50%);
+      animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cta-section h2 {
+      font-size: 2.8rem;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    .cta-btn-white {
+      background: var(--accent-purple);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cta-btn-white:hover {
+      background: var(--hover-purple);
+      transform: translateY(-2px);
+    }
+
+    .cta-btn-outline-white {
+      background: transparent;
+      border: 2px solid var(--accent-purple);
+      color: var(--text-primary);
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cta-btn-outline-white:hover {
+      background: rgba(139, 92, 246, 0.05);
+      border-color: var(--accent-gold);
+    }
+
+    /* Footer */
+    .footer {
+      background: white;
+      padding: 4rem 2rem 2rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .footer-col h4 {
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-col a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .footer-col a:hover {
+      color: var(--accent-purple);
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+    }
+
+    .social-icons i {
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .social-icons i:hover {
+      color: var(--accent-purple);
+      transform: translateY(-3px);
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 3rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 3rem;
+    }
+
+    .save-indicator {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 100;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+
+    .save-indicator.show { opacity: 1; }
+
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="save-indicator" id="saveIndicator"><i class="fas fa-check-circle"></i> <span>Data saved</span></div>
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo" onclick="location.href='#'">BudgetWise</div>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#about">About</a>
+        <!-- Dynamic Auth Button Container -->
+        <div id="authButtonContainer"></div>
+      </div>
+    </div>
+  </nav>
+
+  <section id="home" class="hero-section">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1>Take Control of Your Financial Future with BudgetWise</h1>
+        <p>The all-in-one smart expense tracker that helps you manage, analyze, and optimize your spending with real-time insights and intelligent budgeting tools.</p>
+        <div class="hero-stats">
+          <div class="hero-stat-item"><span class="hero-stat-number" id="activeUsers">50K+</span><span class="hero-stat-label">Active Users</span></div>
+          <div class="hero-stat-item"><span class="hero-stat-number" id="totalTransactions">10M+</span><span class="hero-stat-label">Transactions</span></div>
+          <div class="hero-stat-item"><span class="hero-stat-number" id="totalTracked">₹2B+</span><span class="hero-stat-label">Tracked</span></div>
+        </div>
+        <div class="hero-buttons">
+          <button class="hero-btn-primary" id="heroCreateAccountBtn">Create Free Account</button>
+          <button class="hero-btn-outline" id="heroViewDemoBtn">View Demo</button>
+        </div>
+        <div class="feature-showcase">
+          <div class="showcase-item" onclick="alert('Expense Analytics - Track your spending patterns')"><i class="fas fa-chart-pie"></i><span>Expense Analytics</span></div>
+          <div class="showcase-item" onclick="alert('Budget Alerts - Get notified when you overspend')"><i class="fas fa-bell"></i><span>Budget Alerts</span></div>
+          <div class="showcase-item" onclick="alert('Transaction History - View all past expenses')"><i class="fas fa-history"></i><span>Transaction History</span></div>
+          <div class="showcase-item" onclick="alert('Export Reports - Download CSV/PDF reports')"><i class="fas fa-file-export"></i><span>Export Reports</span></div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <svg viewBox="0 0 400 300" width="100%" height="100%">
+          <rect width="400" height="300" fill="rgba(139,92,246,0.04)" rx="20" ry="20"/>
+          <line x1="50" y1="250" x2="350" y2="250" stroke="rgba(139,92,246,0.2)" stroke-width="2"/>
+          <line x1="50" y1="200" x2="350" y2="200" stroke="rgba(139,92,246,0.1)" stroke-width="1"/>
+          <line x1="50" y1="150" x2="350" y2="150" stroke="rgba(139,92,246,0.1)" stroke-width="1"/>
+          <line x1="50" y1="100" x2="350" y2="100" stroke="rgba(139,92,246,0.1)" stroke-width="1"/>
+          <rect x="80" y="180" width="30" height="70" fill="rgba(139,92,246,0.5)" rx="5"/>
+          <rect x="140" y="120" width="30" height="130" fill="rgba(139,92,246,0.7)" rx="5"/>
+          <rect x="200" y="90" width="30" height="160" fill="#8b5cf6" rx="5"/>
+          <rect x="260" y="150" width="30" height="100" fill="rgba(251,191,36,0.7)" rx="5"/>
+          <rect x="320" y="200" width="30" height="50" fill="rgba(139,92,246,0.5)" rx="5"/>
+          <polyline points="80,220 140,150 200,120 260,180 320,200" stroke="#fbbf24" stroke-width="3" fill="none"/>
+          <circle cx="100" cy="70" r="20" fill="rgba(139,92,246,0.2)"/>
+          <circle cx="300" cy="60" r="15" fill="rgba(251,191,36,0.3)"/>
+          <text x="170" y="40" fill="#1f2937" font-size="12" font-weight="bold">Real-time Analytics</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="features-section">
+    <h2 class="section-title">Everything You Need to Manage Your Finances</h2>
+    <p class="section-subtitle">All features in one consistent, easy-to-use format</p>
+    <div class="features-grid" id="featuresGrid"></div>
+  </section>
+
+  <section id="testimonials" class="testimonials">
+    <div class="testimonials-container">
+      <h2>Trusted by Smart Budgeters Worldwide</h2>
+      <div class="testimonials-grid" id="testimonialsGrid"></div>
+    </div>
+  </section>
+
+  <section id="about" class="about-section">
+    <div class="about-grid">
+      <div class="about-content">
+        <h2>About BudgetWise</h2>
+        <p>We started BudgetWise with a simple mission: to help people take control of their financial lives through smart, intuitive technology.</p>
+        <p>Our team of financial experts and developers have created a platform that makes expense tracking effortless and budgeting actually enjoyable.</p>
+        <div class="about-stats">
+          <div class="about-stat"><span class="number">2020</span><span class="label">Founded</span></div>
+          <div class="about-stat"><span class="number">50+</span><span class="label">Team Members</span></div>
+          <div class="about-stat"><span class="number">4.8</span><span class="label">App Store Rating</span></div>
+        </div>
+      </div>
+      <div class="about-image">
+        <i class="fas fa-shield-alt"></i>
+        <h3 style="font-size: 1.8rem; margin-bottom: 1rem;">Your Data is Safe</h3>
+        <p>We use enterprise-grade encryption to ensure your financial information remains private and secure.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Start Managing Your Expenses Today</h2>
+    <div class="cta-buttons">
+      <button class="cta-btn-white" id="ctaCreateBtn">Create Free Account</button>
+      <button class="cta-btn-outline-white" id="ctaDemoBtn">View Demo</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col"><h4>BudgetWise</h4><p style="color: #6b7280;">Smart expense tracking for smarter financial decisions.</p></div>
+      <div class="footer-col"><h4>Product</h4><a href="#features">Features</a><a href="#">Pricing</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#about">About Us</a><a href="#">Blog</a><a href="#">Careers</a><a href="#">Contact</a></div>
+      <div class="footer-col"><h4>Legal</h4><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookie Policy</a></div>
+      <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i><i class="fab fa-github"></i></div></div>
+    </div>
+    <div class="copyright">© 2026 BudgetWise – Smart Expense Tracker. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // ========== PERSISTENT AUTH SYSTEM ==========
+    const USER_DB_KEY = 'budgetwise_users';
+    const CURRENT_USER_KEY = 'budgetwise_currentUser';
+    const STORAGE_TYPE_KEY = 'budgetwise_storage_type';
+
+    // Initialize default users
+    function initUserDB() {
+      if (!localStorage.getItem(USER_DB_KEY)) {
+        const defaultUsers = [{
+          id: 1,
+          name: 'Demo User',
+          email: 'demo@budgetwise.com',
+          password: btoa('demo123'),
+          monthlyBudget: 50000,
+          createdAt: new Date().toISOString()
+        }];
+        localStorage.setItem(USER_DB_KEY, JSON.stringify(defaultUsers));
+      }
+    }
+
+    // Get current logged-in user
+    function getCurrentUser() {
+      const storageType = localStorage.getItem(STORAGE_TYPE_KEY);
+      let userData = null;
+      if (storageType === 'local') {
+        userData = localStorage.getItem(CURRENT_USER_KEY);
+      } else {
+        userData = sessionStorage.getItem(CURRENT_USER_KEY);
+      }
+      if (userData) {
+        try { return JSON.parse(userData); } catch(e) { return null; }
+      }
+      return null;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    function showSaveMessage(msg) {
+      const indicator = document.getElementById('saveIndicator');
+      if (indicator) {
+        indicator.querySelector('span').textContent = msg;
+        indicator.classList.add('show');
+        setTimeout(() => indicator.classList.remove('show'), 2000);
+      }
+    }
+
+    // Update navigation auth button
+    function updateAuthUI() {
+      const user = getCurrentUser();
+      const container = document.getElementById('authButtonContainer');
+      if (!container) return;
+
+      if (user) {
+        const firstName = user.name.split(' ')[0];
+        container.innerHTML = `
+          <div class="profile-wrapper">
+            <button class="auth-btn profile-btn" id="profileToggleBtn">
+              <i class="fas fa-user-circle"></i> ${escapeHtml(firstName)}
+            </button>
+            <div class="profile-dropdown">
+              <div class="user-name-dropdown"><i class="fas fa-user"></i> ${escapeHtml(user.name)}</div>
+              <div class="user-email-small">${escapeHtml(user.email)}</div>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item" id="profileDashboardBtn">
+                <i class="fas fa-chart-line"></i> My Dashboard
+              </div>
+              <div class="dropdown-item" id="profileBudgetBtn">
+                <i class="fas fa-wallet"></i> Budget Settings (₹${user.monthlyBudget || 50000})
+              </div>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('profileDashboardBtn')?.addEventListener('click', () => {
+          alert(`Welcome back, ${user.name}! Dashboard coming soon.`);
+        });
+        document.getElementById('profileBudgetBtn')?.addEventListener('click', () => {
+          alert(`Your monthly budget is ₹${user.monthlyBudget || 50000}. You can update it in the dashboard.`);
+        });
+        document.getElementById('logoutBtn')?.addEventListener('click', logoutUser);
+      } else {
+        container.innerHTML = `<a class="auth-btn" id="getStartedNavBtn" style="cursor:pointer;"><i class="fas fa-rocket"></i> Get Started</a>`;
+        document.getElementById('getStartedNavBtn')?.addEventListener('click', () => {
+          window.location.href = 'signup2.html';
+        });
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(CURRENT_USER_KEY);
+      sessionStorage.removeItem(CURRENT_USER_KEY);
+      localStorage.removeItem(STORAGE_TYPE_KEY);
+      showSaveMessage('Signed out successfully');
+      updateAuthUI();
+      updateHeroAndCTAButtons();
+    }
+
+    function updateHeroAndCTAButtons() {
+      const user = getCurrentUser();
+      const heroBtn = document.getElementById('heroCreateAccountBtn');
+      const ctaBtn = document.getElementById('ctaCreateBtn');
+      
+      if (user) {
+        if (heroBtn) heroBtn.textContent = 'Go to Dashboard';
+        if (ctaBtn) ctaBtn.textContent = 'Go to Dashboard';
+      } else {
+        if (heroBtn) heroBtn.textContent = 'Create Free Account';
+        if (ctaBtn) ctaBtn.textContent = 'Create Free Account';
+      }
+    }
+
+    // Handle button clicks
+    function attachGlobalButtons() {
+      const heroBtn = document.getElementById('heroCreateAccountBtn');
+      const ctaBtn = document.getElementById('ctaCreateBtn');
+      const demoBtn = document.getElementById('heroViewDemoBtn');
+      const ctaDemo = document.getElementById('ctaDemoBtn');
+
+      const handleCreateOrDashboard = () => {
+        const user = getCurrentUser();
+        if (user) {
+          alert(`Welcome back, ${user.name}! Your dashboard will be available soon.`);
+        } else {
+          window.location.href = 'signup2.html';
+        }
+      };
+
+      const handleDemo = () => {
+        alert('Demo Mode: Explore BudgetWise features! You can add expenses, view analytics, and track your budget.');
+      };
+
+      if (heroBtn) heroBtn.onclick = handleCreateOrDashboard;
+      if (ctaBtn) ctaBtn.onclick = handleCreateOrDashboard;
+      if (demoBtn) demoBtn.onclick = handleDemo;
+      if (ctaDemo) ctaDemo.onclick = handleDemo;
+    }
+
+    // Render features grid (10 features as per original)
+    function renderFeatures() {
+      const features = [
+        { icon: "fa-pen", title: "Smart Expense Entry", desc: "Quickly add expenses with auto-categorization", items: ["Add expenses", "Auto-categorize", "Quick entry"] },
+        { icon: "fa-edit", title: "Edit & Delete Expenses", desc: "Modify or remove any transaction", items: ["Edit expenses", "Delete expenses", "Bulk actions"] },
+        { icon: "fa-bolt", title: "Real-Time Tracking", desc: "Live updates on all your transactions", items: ["Instant updates", "Live calculations", "Sync across devices"] },
+        { icon: "fa-chart-line", title: "Expense Analytics", desc: "Visualize spending with interactive charts", items: ["Pie charts", "Line charts", "Bar charts"] },
+        { icon: "fa-history", title: "Expense History", desc: "View and search all past transactions", items: ["Search by date", "Filter by category", "Scrollable list"] },
+        { icon: "fa-tags", title: "Category Tracking", desc: "Organize expenses by category", items: ["7+ categories", "Category totals", "Filter by category"] },
+        { icon: "fa-bell", title: "Budget Alerts", desc: "Get notified when approaching limits", items: ["Safe zone alerts", "Warning zone", "Danger alerts"] },
+        { icon: "fa-file-export", title: "Export Reports", desc: "Download your expense reports anytime", items: ["Export CSV", "Export PDF", "Download reports"] },
+        { icon: "fa-balance-scale", title: "Expense Comparison", desc: "Compare your spending patterns easily", items: ["Weekly comparison", "Monthly comparison", "Date-wise analysis"] },
+        { icon: "fa-chart-pie", title: "Spending Insights", desc: "Get AI-powered spending recommendations", items: ["Smart insights", "Spending trends", "Savings tips"] }
+      ];
+      
+      const grid = document.getElementById('featuresGrid');
+      if (grid) {
+        grid.innerHTML = features.map(f => `
+          <div class="feature-card" onclick="alert('Feature: ${f.title} - Available in full version')">
+            <div class="feature-icon"><i class="fas ${f.icon}"></i></div>
+            <h3>${f.title}</h3>
+            <p>${f.desc}</p>
+            <ul class="feature-list">
+              ${f.items.map(item => `<li><i class="fas fa-check"></i> ${item}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Render testimonials
+    function renderTestimonials() {
+      const testimonials = [
+        { avatar: "RK", name: "Rahul Kumar", title: "Software Engineer", text: "BudgetWise transformed how I manage my money. The real-time alerts and analytics helped me save 30% more each month." },
+        { avatar: "PS", name: "Priya Sharma", title: "Business Owner", text: "The category tracking and expense comparison features are amazing. I finally understand where my money goes." },
+        { avatar: "AM", name: "Amit Mehta", title: "Chartered Accountant", text: "Best budgeting app I've ever used. The export feature makes tax season so much easier." }
+      ];
+      const grid = document.getElementById('testimonialsGrid');
+      if (grid) {
+        grid.innerHTML = testimonials.map(t => `
+          <div class="testimonial-card">
+            <i class="fas fa-quote-left"></i>
+            <p>"${t.text}"</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">${t.avatar}</div>
+              <div><strong>${t.name}</strong><p style="font-size: 0.8rem;">${t.title}</p></div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Simulate dynamic stats increment
+    let clickCount = 0;
+    document.addEventListener('click', () => {
+      clickCount++;
+      if (clickCount % 10 === 0) {
+        const transEl = document.getElementById('totalTransactions');
+        if (transEl) {
+          let curr = parseInt(transEl.innerText.replace(/[^0-9]/g, '')) || 10;
+          let newVal = curr + Math.floor(Math.random() * 500);
+          transEl.innerText = newVal > 1000 ? `${(newVal/1000).toFixed(1)}M+` : `${newVal}K+`;
+        }
+      }
+    });
+
+    // Check existing session on load
+    function checkExistingSession() {
+      const localUser = localStorage.getItem(CURRENT_USER_KEY);
+      if (localUser && !sessionStorage.getItem(CURRENT_USER_KEY)) {
+        localStorage.setItem(STORAGE_TYPE_KEY, 'local');
+      }
+    }
+
+    // Initialize everything
+    function init() {
+      initUserDB();
+      checkExistingSession();
+      renderFeatures();
+      renderTestimonials();
+      updateAuthUI();
+      updateHeroAndCTAButtons();
+      attachGlobalButtons();
+    }
+
+    init();
+  </script>
+</body>
+</html>

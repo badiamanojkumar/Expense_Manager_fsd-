@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Sign In / Sign Up</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Poppins + Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- SOFT LAVENDER LIGHT THEME ---------- */
+    :root {
+      --bg-lavender: #f6f5ff;
+      --card-white: #ffffff;
+      --accent-purple: #8b5cf6;
+      --accent-gold: #fbbf24;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --border-soft: #e9e6ff;
+      --input-bg: #f9f8ff;
+      --hover-purple: #7c3aed;
+      --shadow-card: 0 15px 30px -12px rgba(139, 92, 246, 0.15), 0 0 0 1px rgba(139, 92, 246, 0.05);
+      --shadow-hover: 0 20px 35px -15px rgba(139, 92, 246, 0.25), 0 0 0 1px rgba(139, 92, 246, 0.15);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f6f5ff 0%, #e9e6ff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* Main Container */
+    .auth-container {
+      max-width: 500px;
+      width: 100%;
+      background: var(--card-white);
+      border-radius: 32px;
+      box-shadow: var(--shadow-hover);
+      overflow: hidden;
+      animation: slideUp 0.5s ease;
+      border: 1px solid var(--border-soft);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Header */
+    .auth-header {
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: white;
+    }
+
+    .auth-header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-header p {
+      opacity: 0.9;
+      font-size: 1rem;
+    }
+
+    /* Tab Navigation */
+    .tab-buttons {
+      display: flex;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 1rem;
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-purple);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent-purple);
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: var(--text-primary);
+      background: rgba(139, 92, 246, 0.05);
+    }
+
+    /* Forms */
+    .form-container {
+      padding: 2.5rem;
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .form-group label i {
+      color: var(--accent-purple);
+      margin-right: 0.5rem;
+      width: 16px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input,
+    .input-wrapper select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      background: var(--input-bg);
+      color: var(--text-primary);
+    }
+
+    .input-wrapper input:focus,
+    .input-wrapper select:focus {
+      border-color: var(--accent-purple);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    .input-wrapper input::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.5;
+    }
+
+    .input-wrapper .toggle-password {
+      position: absolute;
+      right: 1rem;
+      cursor: pointer;
+      color: var(--accent-purple);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      padding: 0.5rem 0;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .radio-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-purple);
+      cursor: pointer;
+    }
+
+    .loan-amount-field {
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .loan-amount-field.active {
+      display: block;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .auth-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .message {
+      padding: 0.8rem;
+      border-radius: 12px;
+      margin: 1rem 0;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .message.success {
+      background: #d1fae5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      display: flex;
+    }
+
+    .message.error {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      display: flex;
+    }
+
+    .error-text {
+      color: #b91c1c;
+      font-size: 0.75rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .error-text.show {
+      display: block;
+    }
+
+    /* Profile Section */
+    .profile-container {
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .profile-avatar i {
+      font-size: 3rem;
+      color: white;
+    }
+
+    .profile-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .profile-details {
+      text-align: left;
+      background: var(--input-bg);
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .profile-detail {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .profile-detail:last-child {
+      border-bottom: none;
+    }
+
+    .profile-detail .label {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .profile-detail .value {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 2px solid #b91c1c;
+      color: #b91c1c;
+      padding: 0.8rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .logout-btn:hover {
+      background: #b91c1c;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .switch-link a {
+      color: var(--accent-purple);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch-link a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .form-container {
+        padding: 1.5rem;
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container" id="authContainer">
+    <div class="auth-header">
+      <h1>BudgetWise</h1>
+      <p>Your Smart Financial Companion</p>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-buttons">
+      <button class="tab-btn active" id="signinTabBtn">Sign In</button>
+      <button class="tab-btn" id="signupTabBtn">Sign Up</button>
+    </div>
+
+    <!-- Sign In Form -->
+    <div class="form-container" id="signinFormContainer">
+      <form id="signinForm" class="auth-form active">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Phone Number</label>
+          <div class="input-wrapper">
+            <input type="tel" id="loginPhone" placeholder="+91 9876543210">
+          </div>
+          <div class="error-text" id="loginPhoneError">Please enter your phone number</div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="loginPassword" placeholder="Enter your password">
+            <i class="fas fa-eye toggle-password" data-target="loginPassword"></i>
+          </div>
+          <div class="error-text" id="loginPasswordError">Please enter your password</div>
+        </div>
+
+        <div class="message" id="loginMessage">
+          <i class="fas"></i>
+          <span></span>
+        </div>
+
+        <button type="submit" class="auth-btn" id="signinSubmitBtn">Sign In</button>
+        
+        <div class="switch-link">
+          Don't have an account? <a id="switchToSignup">Create one</a>
+        </div>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" class="auth-form">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <div class="input-wrapper">
+            <input type="text" id="signupName" placeholder="Enter your full name">
+          </div>
+          <div class="error-text" id="signupNameError">Please enter your full name</div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-phone"></i> Phone Number</label>
+          <div class="input-wrapper">
+            <input type="tel" id="signupPhone" placeholder="+91 9876543210">
+          </div>
+          <div class="error-text" id="signupPhoneError">Please enter a valid phone number</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-calendar"></i> Age</label>
+            <div class="input-wrapper">
+              <input type="number" id="signupAge" placeholder="Enter your age" min="18" max="120">
+            </div>
+            <div class="error-text" id="signupAgeError">You must be at least 18 years old</div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-briefcase"></i> Occupation</label>
+            <div class="input-wrapper">
+              <select id="signupOccupation">
+                <option value="">Select occupation</option>
+                <option value="Salaried">Salaried</option>
+                <option value="Self Employed">Self Employed</option>
+                <option value="Business">Business</option>
+                <option value="Student">Student</option>
+                <option value="Retired">Retired</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="error-text" id="signupOccupationError">Please select your occupation</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-wallet"></i> Monthly Budget (₹)</label>
+          <div class="input-wrapper">
+            <input type="number" id="signupBudget" placeholder="e.g. 70000" min="0" step="1000">
+          </div>
+          <div class="error-text" id="signupBudgetError">Please enter a valid budget amount</div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fas fa-credit-card"></i> Do you have any loans?</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="loans" value="yes" id="loanYes"> 
+              <span>Yes</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="loans" value="no" id="loanNo" checked> 
+              <span>No</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="loan-amount-field" id="loanAmountField">
+          <div class="form-group">
+            <label><i class="fas fa-rupee-sign"></i> Loan Amount (₹)</label>
+            <div class="input-wrapper">
+              <input type="number" id="signupLoanAmount" placeholder="Enter total loan amount" min="0" step="1000">
+            </div>
+            <div class="error-text" id="signupLoanError">Please enter a valid loan amount</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-key"></i> Password</label>
+            <div class="input-wrapper">
+              <input type="password" id="signupPassword" placeholder="Create a password">
+              <i class="fas fa-eye toggle-password" data-target="signupPassword"></i>
+            </div>
+            <div class="error-text" id="signupPasswordError">Password must be at least 6 characters</div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-check-circle"></i> Confirm Password</label>
+            <div class="input-wrapper">
+              <input type="password" id="signupConfirmPassword" placeholder="Confirm your password">
+            </div>
+            <div class="error-text" id="signupConfirmError">Passwords do not match</div>
+          </div>
+        </div>
+
+        <div class="message" id="signupMessage">
+          <i class="fas"></i>
+          <span></span>
+        </div>
+
+        <button type="submit" class="auth-btn" id="signupSubmitBtn">Create Account</button>
+        
+        <div class="switch-link">
+          Already have an account? <a id="switchToSignin">Sign In</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Profile Section (initially hidden) -->
+    <div id="profileContainer" style="display: none;">
+      <div class="profile-container">
+        <div class="profile-avatar">
+          <i class="fas fa-user-circle"></i>
+        </div>
+        <h2 class="profile-name" id="profileName">User Name</h2>
+        <div class="profile-details">
+          <div class="profile-detail">
+            <span class="label"><i class="fas fa-phone"></i> Phone</span>
+            <span class="value" id="profilePhone">-</span>
+          </div>
+          <div class="profile-detail">
+            <span class="label"><i class="fas fa-calendar"></i> Age</span>
+            <span class="value" id="profileAge">-</span>
+          </div>
+          <div class="profile-detail">
+            <span class="label"><i class="fas fa-briefcase"></i> Occupation</span>
+            <span class="value" id="profileOccupation">-</span>
+          </div>
+          <div class="profile-detail">
+            <span class="label"><i class="fas fa-wallet"></i> Monthly Budget</span>
+            <span class="value" id="profileBudget">-</span>
+          </div>
+          <div class="profile-detail">
+            <span class="label"><i class="fas fa-credit-card"></i> Loan Status</span>
+            <span class="value" id="profileLoan">-</span>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // DOM Elements
+      const signinTab = document.getElementById('signinTabBtn');
+      const signupTab = document.getElementById('signupTabBtn');
+      const signinForm = document.getElementById('signinForm');
+      const signupForm = document.getElementById('signupForm');
+      const signinFormContainer = document.getElementById('signinFormContainer');
+      const profileContainer = document.getElementById('profileContainer');
+      const authContainer = document.getElementById('authContainer');
+      
+      // Sign In elements
+      const loginPhone = document.getElementById('loginPhone');
+      const loginPassword = document.getElementById('loginPassword');
+      const signinSubmit = document.getElementById('signinSubmitBtn');
+      const loginMessage = document.getElementById('loginMessage');
+      
+      // Sign Up elements
+      const signupName = document.getElementById('signupName');
+      const signupPhone = document.getElementById('signupPhone');
+      const signupAge = document.getElementById('signupAge');
+      const signupOccupation = document.getElementById('signupOccupation');
+      const signupBudget = document.getElementById('signupBudget');
+      const loanYes = document.getElementById('loanYes');
+      const loanNo = document.getElementById('loanNo');
+      const loanAmountField = document.getElementById('loanAmountField');
+      const signupLoanAmount = document.getElementById('signupLoanAmount');
+      const signupPassword = document.getElementById('signupPassword');
+      const signupConfirmPassword = document.getElementById('signupConfirmPassword');
+      const signupSubmit = document.getElementById('signupSubmitBtn');
+      const signupMessage = document.getElementById('signupMessage');
+      
+      // Profile elements
+      const profileName = document.getElementById('profileName');
+      const profilePhone = document.getElementById('profilePhone');
+      const profileAge = document.getElementById('profileAge');
+      const profileOccupation = document.getElementById('profileOccupation');
+      const profileBudget = document.getElementById('profileBudget');
+      const profileLoan = document.getElementById('profileLoan');
+      const logoutBtn = document.getElementById('logoutBtn');
+      
+      const switchToSignup = document.getElementById('switchToSignup');
+      const switchToSignin = document.getElementById('switchToSignin');
+      
+      // Toggle password visibility
+      document.querySelectorAll('.toggle-password').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          const targetId = toggle.getAttribute('data-target');
+          const targetInput = document.getElementById(targetId);
+          const type = targetInput.getAttribute('type') === 'password' ? 'text' : 'password';
+          targetInput.setAttribute('type', type);
+          toggle.classList.toggle('fa-eye');
+          toggle.classList.toggle('fa-eye-slash');
+        });
+      });
+      
+      // Loan amount field toggle
+      loanYes.addEventListener('change', () => {
+        if (loanYes.checked) loanAmountField.classList.add('active');
+      });
+      loanNo.addEventListener('change', () => {
+        if (loanNo.checked) loanAmountField.classList.remove('active');
+      });
+      
+      // Tab switching
+      signinTab.addEventListener('click', () => {
+        signinTab.classList.add('active');
+        signupTab.classList.remove('active');
+        signinForm.classList.add('active');
+        signupForm.classList.remove('active');
+      });
+      
+      signupTab.addEventListener('click', () => {
+        signupTab.classList.add('active');
+        signinTab.classList.remove('active');
+        signupForm.classList.add('active');
+        signinForm.classList.remove('active');
+      });
+      
+      switchToSignup.addEventListener('click', () => {
+        signupTab.click();
+      });
+      
+      switchToSignin.addEventListener('click', () => {
+        signinTab.click();
+      });
+      
+      // Helper functions
+      function validatePhone(phone) {
+        const phoneRegex = /^\+?[\d\s-]{10,}$/;
+        return phoneRegex.test(phone.replace(/\s/g, ''));
+      }
+      
+      function showMessage(element, text, type) {
+        const icon = element.querySelector('i');
+        const span = element.querySelector('span');
+        icon.className = `fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}`;
+        span.textContent = text;
+        element.className = `message ${type}`;
+        setTimeout(() => {
+          element.className = 'message';
+        }, 3000);
+      }
+      
+      // Sign Up Function
+      signupSubmit.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        const name = signupName.value.trim();
+        const phone = signupPhone.value.trim();
+        const age = parseInt(signupAge.value);
+        const occupation = signupOccupation.value;
+        const budget = parseFloat(signupBudget.value);
+        const hasLoan = loanYes.checked;
+        const loanAmount = hasLoan ? parseFloat(signupLoanAmount.value) : 0;
+        const password = signupPassword.value;
+        const confirmPassword = signupConfirmPassword.value;
+        
+        let isValid = true;
+        
+        if (!name) { document.getElementById('signupNameError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupNameError').classList.remove('show'); }
+        
+        if (!validatePhone(phone)) { document.getElementById('signupPhoneError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupPhoneError').classList.remove('show'); }
+        
+        if (!age || age < 18 || age > 120) { document.getElementById('signupAgeError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupAgeError').classList.remove('show'); }
+        
+        if (!occupation) { document.getElementById('signupOccupationError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupOccupationError').classList.remove('show'); }
+        
+        if (!budget || budget <= 0) { document.getElementById('signupBudgetError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupBudgetError').classList.remove('show'); }
+        
+        if (hasLoan && (!loanAmount || loanAmount <= 0)) { document.getElementById('signupLoanError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupLoanError').classList.remove('show'); }
+        
+        if (!password || password.length < 6) { document.getElementById('signupPasswordError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupPasswordError').classList.remove('show'); }
+        
+        if (password !== confirmPassword) { document.getElementById('signupConfirmError').classList.add('show'); isValid = false; }
+        else { document.getElementById('signupConfirmError').classList.remove('show'); }
+        
+        if (!isValid) return;
+        
+        const users = JSON.parse(localStorage.getItem('budgetwise_users')) || [];
+        if (users.some(u => u.phone === phone)) {
+          showMessage(signupMessage, 'Phone number already registered', 'error');
+          return;
+        }
+        
+        const userData = {
+          id: Date.now().toString(),
+          name: name,
+          phone: phone,
+          age: age,
+          occupation: occupation,
+          monthlyBudget: budget,
+          hasLoan: hasLoan,
+          loanAmount: hasLoan ? loanAmount : 0,
+          password: btoa(password),
+          createdAt: new Date().toISOString()
+        };
+        
+        users.push(userData);
+        localStorage.setItem('budgetwise_users', JSON.stringify(users));
+        localStorage.setItem('budgetwise_current_user', JSON.stringify(userData));
+        localStorage.setItem('budgetwise_monthly_budget', budget);
+        
+        showMessage(signupMessage, 'Account created successfully!', 'success');
+        setTimeout(() => {
+          showProfile(userData);
+        }, 1000);
+      });
+      
+      // Sign In Function
+      signinSubmit.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        const phone = loginPhone.value.trim();
+        const password = loginPassword.value;
+        
+        let isValid = true;
+        
+        if (!phone) { document.getElementById('loginPhoneError').classList.add('show'); isValid = false; }
+        else { document.getElementById('loginPhoneError').classList.remove('show'); }
+        
+        if (!password) { document.getElementById('loginPasswordError').classList.add('show'); isValid = false; }
+        else { document.getElementById('loginPasswordError').classList.remove('show'); }
+        
+        if (!isValid) return;
+        
+        const users = JSON.parse(localStorage.getItem('budgetwise_users')) || [];
+        const user = users.find(u => u.phone === phone);
+        
+        if (!user) {
+          showMessage(loginMessage, 'No account found with this phone number', 'error');
+          return;
+        }
+        
+        if (user.password !== btoa(password)) {
+          showMessage(loginMessage, 'Invalid password', 'error');
+          return;
+        }
+        
+        localStorage.setItem('budgetwise_current_user', JSON.stringify(user));
+        localStorage.setItem('budgetwise_monthly_budget', user.monthlyBudget);
+        
+        showMessage(loginMessage, 'Login successful!', 'success');
+        setTimeout(() => {
+          showProfile(user);
+        }, 1000);
+      });
+      
+      // Show Profile
+      function showProfile(user) {
+        signinFormContainer.style.display = 'none';
+        profileContainer.style.display = 'block';
+        authContainer.style.maxWidth = '550px';
+        
+        profileName.textContent = user.name;
+        profilePhone.textContent = user.phone;
+        profileAge.textContent = user.age;
+        profileOccupation.textContent = user.occupation;
+        profileBudget.textContent = `₹${user.monthlyBudget.toLocaleString()}`;
+        profileLoan.textContent = user.hasLoan ? `Yes (₹${user.loanAmount.toLocaleString()})` : 'No';
+      }
+      
+      // Logout Function
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('budgetwise_current_user');
+        signinFormContainer.style.display = 'block';
+        profileContainer.style.display = 'none';
+        authContainer.style.maxWidth = '500px';
+        
+        loginPhone.value = '';
+        loginPassword.value = '';
+        signupName.value = '';
+        signupPhone.value = '';
+        signupAge.value = '';
+        signupOccupation.value = '';
+        signupBudget.value = '';
+        signupPassword.value = '';
+        signupConfirmPassword.value = '';
+        signupLoanAmount.value = '';
+        loanNo.checked = true;
+        loanAmountField.classList.remove('active');
+        
+        signinTab.click();
+      });
+      
+      // Check if user is already logged in
+      const currentUser = JSON.parse(localStorage.getItem('budgetwise_current_user'));
+      if (currentUser) {
+        showProfile(currentUser);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Real-Time Tracking (Permanent Storage)</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Poppins + Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- SOFT LAVENDER LIGHT THEME ---------- */
+    :root {
+      --bg-lavender: #f6f5ff;
+      --card-white: #ffffff;
+      --accent-purple: #8b5cf6;
+      --accent-gold: #fbbf24;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --border-soft: #e9e6ff;
+      --input-bg: #f9f8ff;
+      --hover-purple: #7c3aed;
+      --shadow-card: 0 15px 30px -12px rgba(139, 92, 246, 0.15), 0 0 0 1px rgba(139, 92, 246, 0.05);
+      --shadow-hover: 0 20px 35px -15px rgba(139, 92, 246, 0.25), 0 0 0 1px rgba(139, 92, 246, 0.15);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-lavender);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* Back Arrow Navigation - Like Friend's Code */
+    .back-arrow {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--accent-purple);
+      font-size: 1.5rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: var(--transition);
+      z-index: 1000;
+    }
+
+    .back-arrow:hover {
+      background: var(--accent-purple);
+      color: white;
+      transform: translateX(-5px);
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .dashboard-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      flex: 1;
+    }
+
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .dashboard-header h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .dashboard-header h1 i {
+      color: var(--accent-purple);
+    }
+
+    .live-badge {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--accent-purple);
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--border-soft);
+    }
+
+    .live-badge i {
+      font-size: 1rem;
+      color: #10b981;
+    }
+
+    /* Permanent Storage Indicator */
+    .storage-info {
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      color: var(--accent-purple);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .summary-card {
+      background: var(--card-white);
+      border-radius: 32px;
+      padding: 2rem 2rem;
+      flex: 1 1 200px;
+      min-width: 200px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent-purple);
+    }
+
+    .summary-card .label {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .summary-card .label i {
+      color: var(--accent-purple);
+    }
+
+    .summary-card .value {
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .summary-card:first-child .value {
+      color: var(--accent-gold);
+    }
+
+    .progress-card {
+      background: var(--card-white);
+      border-radius: 36px;
+      padding: 2rem 2.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-header h3 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .progress-header h3 i {
+      color: var(--accent-purple);
+    }
+
+    .progress-percent {
+      font-weight: 700;
+      color: var(--accent-purple);
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+    }
+
+    .progress-bar-bg {
+      height: 24px;
+      background: var(--border-soft);
+      border-radius: 40px;
+      overflow: hidden;
+      margin: 1rem 0 0.8rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-purple), #a78bfa);
+      border-radius: 40px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .alert-box {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid var(--accent-gold);
+      color: #b45309;
+      padding: 1.2rem 1.8rem;
+      border-radius: 40px;
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .alert-box.show {
+      display: flex;
+    }
+
+    .alert-box i {
+      font-size: 1.4rem;
+      color: var(--accent-gold);
+    }
+
+    .table-card {
+      background: var(--card-white);
+      border-radius: 40px;
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      overflow-x: auto;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .table-header h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .table-header h2 i {
+      color: var(--accent-purple);
+    }
+
+    .record-count {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--accent-purple);
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 1.2rem 0.8rem 1rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    td {
+      padding: 1rem 0.8rem;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-primary);
+    }
+
+    td:last-child {
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .category-badge {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--accent-purple);
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 3rem;
+    }
+
+    .footer {
+      background: var(--card-white);
+      color: var(--text-secondary);
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { 
+      color: var(--text-primary); 
+      margin-bottom: 1rem; 
+      font-size: 1.1rem;
+    }
+
+    .footer-col a { 
+      color: var(--text-secondary); 
+      text-decoration: none; 
+      display: block; 
+      margin: 0.5rem 0; 
+      transition: var(--transition);
+    }
+
+    .footer-col a:hover { 
+      color: var(--accent-purple); 
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .social-icons i {
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .social-icons i:hover {
+      color: var(--accent-purple);
+      transform: translateY(-3px);
+    }
+
+    .copyright { 
+      text-align: center; 
+      padding-top: 3rem; 
+      color: var(--text-secondary); 
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 2rem;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-lavender);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-purple);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--hover-purple);
+    }
+
+    @media (max-width: 768px) {
+      .summary-card .value {
+        font-size: 2rem;
+      }
+      
+      .dashboard-header h1 {
+        font-size: 1.8rem;
+      }
+
+      .back-arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+        top: 15px;
+        left: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Back Arrow to Home (home8.html) - Like Friend's Code -->
+  <a href="home8.html" class="back-arrow">
+    <i class="fas fa-arrow-left"></i>
+  </a>
+
+  <main>
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <h1><i class="fas fa-bolt"></i> Real-Time Tracking</h1>
+        <div class="live-badge">
+          <i class="fas fa-circle" style="color:#10b981;"></i> LIVE
+          <span id="updateTime">just now</span>
+        </div>
+      </div>
+
+      <!-- Permanent Storage Indicator -->
+      <div style="text-align: right; margin-bottom: 1rem;">
+        <div class="storage-info">
+          <i class="fas fa-database"></i>
+          <span>💾 Permanent Storage - Data Never Expires</span>
+          <span id="totalExpensesCount" style="font-weight: 700;">0 expenses</span>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="label"><i class="fas fa-wallet"></i> Total Budget</div>
+          <div class="value" id="displayBudget">₹0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label"><i class="fas fa-credit-card"></i> Spent</div>
+          <div class="value" id="displaySpent">₹0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label"><i class="fas fa-piggy-bank"></i> Remaining</div>
+          <div class="value" id="displayRemaining">₹0</div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <h3><i class="fas fa-chart-line"></i> Budget Progress</h3>
+          <span class="progress-percent" id="percentUsedText">0% used</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="budgetProgressFill" style="width: 0%;"></div>
+        </div>
+        <div class="progress-stats">
+          <span>Used: <span id="usedPercent">0</span>%</span>
+          <span>Remaining: <span id="remainingPercent">100</span>%</span>
+        </div>
+      </div>
+
+      <div class="alert-box" id="overspendAlert">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>⚠ Warning: You have exceeded your monthly budget.</span>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <h2><i class="fas fa-history"></i> Expense History (Permanent)</h2>
+          <span class="record-count" id="expenseCount">0 expenses</span>
+        </div>
+        <table id="expenseTable">
+          <thead>
+            <tr><th>Date</th><th>Category</th><th>Description</th><th>Amount (₹)</th> </thead>
+          <tbody id="expenseTableBody">
+            <tr class="empty-row"><td colspan="4">No expenses yet. Add some from the add expense page.  </tbody>
+          </table>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker | 💾 All data stored permanently in your browser</div>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // ========== STORAGE KEYS (PERMANENT STORAGE - NO EXPIRY) ==========
+      const BUDGET_KEY = 'budgetwise_monthly_budget_permanent';
+      const EXPENSES_KEY = 'budgetwise_expenses_permanent';
+
+      // ========== GLOBALS ==========
+      let monthlyBudget = 70000;
+      let allExpenses = [];
+
+      // DOM elements
+      const displayBudget = document.getElementById('displayBudget');
+      const displaySpent = document.getElementById('displaySpent');
+      const displayRemaining = document.getElementById('displayRemaining');
+      const percentUsedText = document.getElementById('percentUsedText');
+      const usedPercent = document.getElementById('usedPercent');
+      const remainingPercent = document.getElementById('remainingPercent');
+      const budgetProgressFill = document.getElementById('budgetProgressFill');
+      const overspendAlert = document.getElementById('overspendAlert');
+      const expenseCount = document.getElementById('expenseCount');
+      const tbody = document.getElementById('expenseTableBody');
+      const updateTimeSpan = document.getElementById('updateTime');
+      const totalExpensesCount = document.getElementById('totalExpensesCount');
+
+      // ========== LOAD DATA FROM LOCALSTORAGE (PERMANENT - NEVER DELETES) ==========
+      function loadData() {
+        const storedBudget = localStorage.getItem(BUDGET_KEY);
+        if (storedBudget !== null) {
+          monthlyBudget = parseInt(storedBudget) || 70000;
+        } else {
+          monthlyBudget = 70000;
+          localStorage.setItem(BUDGET_KEY, monthlyBudget);
+        }
+        
+        const storedExpenses = localStorage.getItem(EXPENSES_KEY);
+        if (storedExpenses !== null) {
+          try {
+            allExpenses = JSON.parse(storedExpenses) || [];
+          } catch {
+            allExpenses = [];
+          }
+        } else {
+          allExpenses = [];
+          localStorage.setItem(EXPENSES_KEY, JSON.stringify(allExpenses));
+        }
+        
+        // Ensure amounts are numbers
+        allExpenses = allExpenses.map(exp => ({
+          ...exp,
+          amount: parseFloat(exp.amount) || 0
+        }));
+        
+        console.log(`📊 Loaded ${allExpenses.length} expenses (Permanent Storage - No Expiry)`);
+        updateTotalCount();
+      }
+
+      function updateTotalCount() {
+        if (totalExpensesCount) {
+          totalExpensesCount.textContent = `${allExpenses.length} expense${allExpenses.length !== 1 ? 's' : ''}`;
+        }
+      }
+
+      // ========== SAVE DATA TO LOCALSTORAGE (PERMANENT) ==========
+      function saveData() {
+        localStorage.setItem(BUDGET_KEY, monthlyBudget);
+        localStorage.setItem(EXPENSES_KEY, JSON.stringify(allExpenses));
+        updateTotalCount();
+        console.log(`💾 Saved ${allExpenses.length} expenses permanently`);
+      }
+
+      // ========== HELPER: format time ==========
+      function updateTimestamp() {
+        const now = new Date();
+        updateTimeSpan.innerText = now.toLocaleTimeString();
+      }
+
+      // ========== REFRESH DASHBOARD ==========
+      function refreshDashboard() {
+        const totalSpent = allExpenses.reduce((sum, e) => sum + e.amount, 0);
+        const remaining = monthlyBudget - totalSpent;
+        const percentUsed = monthlyBudget > 0 ? (totalSpent / monthlyBudget) * 100 : 0;
+        const percentUsedFixed = Math.min(100, Math.round(percentUsed * 10) / 10);
+        const percentLeft = Math.max(0, 100 - percentUsedFixed);
+
+        displayBudget.innerText = `₹${monthlyBudget.toLocaleString()}`;
+        displaySpent.innerText = `₹${totalSpent.toLocaleString()}`;
+        displayRemaining.innerText = `₹${remaining.toLocaleString()}`;
+
+        budgetProgressFill.style.width = `${Math.min(100, percentUsed)}%`;
+        percentUsedText.innerText = `${percentUsedFixed}% used`;
+        usedPercent.innerText = percentUsedFixed;
+        remainingPercent.innerText = percentLeft;
+
+        if (totalSpent > monthlyBudget) {
+          overspendAlert.classList.add('show');
+        } else {
+          overspendAlert.classList.remove('show');
+        }
+
+        expenseCount.innerText = `${allExpenses.length} expense${allExpenses.length !== 1 ? 's' : ''}`;
+        updateTotalCount();
+
+        if (allExpenses.length === 0) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No expenses yet. Add some from the add expense page. </tr>`;
+        } else {
+          const sorted = [...allExpenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+          let rows = '';
+          sorted.forEach(exp => {
+            rows += `
+              <tr>
+                <td>${exp.date}</td>
+                <td><span class="category-badge">${exp.category}</span></td>
+                <td>${exp.description}</td>
+                <td><strong>₹${exp.amount.toLocaleString()}</strong></td>
+              </tr>
+            `;
+          });
+          tbody.innerHTML = rows;
+        }
+
+        updateTimestamp();
+        saveData();
+      }
+
+      // ========== REAL-TIME SYNC ==========
+      window.addEventListener('storage', (e) => {
+        if (e.key === BUDGET_KEY) {
+          monthlyBudget = parseInt(e.newValue) || 70000;
+        }
+        if (e.key === EXPENSES_KEY) {
+          try { 
+            allExpenses = JSON.parse(e.newValue) || []; 
+          } catch { 
+            allExpenses = []; 
+          }
+          updateTotalCount();
+        }
+        refreshDashboard();
+      });
+
+      let lastExpensesJson = JSON.stringify(allExpenses);
+      let lastBudget = monthlyBudget;
+      
+      setInterval(() => {
+        const currentBudget = parseInt(localStorage.getItem(BUDGET_KEY)) || 70000;
+        const currentExpensesJson = localStorage.getItem(EXPENSES_KEY) || '[]';
+        
+        if (currentBudget !== lastBudget || currentExpensesJson !== lastExpensesJson) {
+          lastBudget = currentBudget;
+          lastExpensesJson = currentExpensesJson;
+          monthlyBudget = currentBudget;
+          try {
+            allExpenses = JSON.parse(currentExpensesJson) || [];
+          } catch {
+            allExpenses = [];
+          }
+          updateTotalCount();
+          refreshDashboard();
+        }
+      }, 600);
+
+      window.addEventListener('focus', () => {
+        loadData();
+        refreshDashboard();
+      });
+      
+      window.addEventListener('beforeunload', () => {
+        saveData();
+      });
+
+      loadData();
+      refreshDashboard();
+
+      console.log('=' .repeat(50));
+      console.log('✅ BudgetWise Real-Time Tracking with PERMANENT STORAGE');
+      console.log(`📊 Total expenses: ${allExpenses.length}`);
+      console.log('💾 Data NEVER expires - like your friend\'s donation manager!');
+      console.log('⬅️ Back arrow points to home8.html');
+      console.log('=' .repeat(50));
+    })();
+  </script>
+</body>
+</html>

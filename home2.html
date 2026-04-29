@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Smart Expense Tracker</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Navigation - white and blue */
+    .navbar {
+      background: white;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+      border-bottom: 1px solid rgba(30, 79, 217, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #1e293b;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #1e4fd9;
+    }
+
+    .signin-btn {
+      background: #1e4fd9;
+      color: white !important;
+      padding: 0.5rem 1.5rem;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 8px 14px -8px #1e4fd9;
+    }
+
+    .signin-btn:hover {
+      background: #0f3cb0;
+      color: white !important;
+    }
+
+    /* Hero Section - blue gradient */
+    .hero-section {
+      background: linear-gradient(135deg, #1e4fd9 0%, #4d7fff 100%);
+      padding: 4rem 2rem;
+    }
+
+    .hero-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-content {
+      flex: 1 1 500px;
+      color: white;
+    }
+
+    .hero-content h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-content p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      opacity: 0.95;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin: 2.5rem 0;
+    }
+
+    .hero-stat-item {
+      text-align: center;
+    }
+
+    .hero-stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .hero-stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .hero-btn-primary {
+      background: white;
+      color: #1e4fd9;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .hero-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .hero-btn-outline {
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .hero-btn-outline:hover {
+      background: white;
+      color: #1e4fd9;
+    }
+
+    .hero-image {
+      flex: 1 1 400px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 30px;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .hero-image svg {
+      width: 100%;
+      height: auto;
+    }
+
+    .feature-showcase {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .showcase-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: white;
+    }
+
+    .showcase-item i {
+      font-size: 1.5rem;
+      background: rgba(255,255,255,0.2);
+      padding: 0.8rem;
+      border-radius: 15px;
+    }
+
+    /* Features Section */
+    .features-section {
+      max-width: 1280px;
+      margin: 3rem auto;
+      padding: 2rem 2rem;
+      scroll-margin-top: 80px;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 2.5rem;
+      font-size: 1.1rem;
+    }
+
+    /* All features in consistent format - side by side */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1200px) {
+      .features-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.8rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid #eef2f6;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(30, 79, 217, 0.1);
+      border-color: #1e4fd9;
+    }
+
+    .feature-icon {
+      width: 55px;
+      height: 55px;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .feature-icon i {
+      font-size: 1.6rem;
+      color: white;
+    }
+
+    .feature-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+      color: #1e293b;
+      font-weight: 600;
+      min-height: 3rem;
+    }
+
+    .feature-card p {
+      color: #64748b;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      min-height: 2.5rem;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-top: 0.5rem;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      color: #475569;
+      font-size: 0.85rem;
+    }
+
+    .feature-list li i {
+      color: #1e4fd9;
+      font-size: 0.75rem;
+    }
+
+    /* Budget Tools Section - keeping same format */
+    .budget-tools {
+      max-width: 1280px;
+      margin: 2rem auto 3rem;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .budget-tools {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .budget-tools {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tool-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.8rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      text-align: center;
+      border: 1px solid #eef2f6;
+      transition: transform 0.2s;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-5px);
+      border-color: #1e4fd9;
+    }
+
+    .tool-icon {
+      width: 65px;
+      height: 65px;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.2rem;
+    }
+
+    .tool-icon i {
+      font-size: 1.8rem;
+      color: white;
+    }
+
+    .tool-card h4 {
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .tool-card p {
+      color: #64748b;
+      margin-bottom: 1.2rem;
+      font-size: 0.9rem;
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: 2px solid #1e4fd9;
+      color: #1e4fd9;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tool-btn:hover {
+      background: #1e4fd9;
+      color: white;
+    }
+
+    /* Testimonials Section */
+    .testimonials {
+      background: white;
+      padding: 3rem 2rem;
+      scroll-margin-top: 80px;
+    }
+
+    .testimonials-container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .testimonials h2 {
+      font-size: 2.2rem;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      color: #1e293b;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .testimonial-card {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid #eef2f6;
+    }
+
+    .testimonial-card i {
+      color: #1e4fd9;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .testimonial-card p {
+      font-style: italic;
+      margin-bottom: 1.5rem;
+      color: #475569;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .author-avatar {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+    }
+
+    /* About Section */
+    .about-section {
+      max-width: 1280px;
+      margin: 3rem auto;
+      padding: 2rem 2rem;
+      scroll-margin-top: 80px;
+    }
+
+    .about-grid {
+      display: flex;
+      gap: 4rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .about-content {
+      flex: 1 1 500px;
+    }
+
+    .about-content h2 {
+      font-size: 2.2rem;
+      color: #1e293b;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-content p {
+      color: #475569;
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .about-stats {
+      display: flex;
+      gap: 3rem;
+      margin: 2rem 0;
+    }
+
+    .about-stat {
+      text-align: center;
+    }
+
+    .about-stat .number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e4fd9;
+      display: block;
+    }
+
+    .about-stat .label {
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .about-image {
+      flex: 1 1 400px;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      border-radius: 30px;
+      padding: 2rem;
+      color: white;
+    }
+
+    .about-image i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      border-radius: 40px;
+      max-width: 1280px;
+      margin: 3rem auto;
+      padding: 4rem 2rem;
+      text-align: center;
+      color: white;
+    }
+
+    .cta-section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+    }
+
+    .cta-btn-white {
+      background: white;
+      color: #1e4fd9;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .cta-btn-white:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .cta-btn-outline-white {
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      padding: 1rem 2.5rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .cta-btn-outline-white:hover {
+      background: white;
+      color: #1e4fd9;
+    }
+
+    /* Footer */
+    .footer {
+      background: #0f1829;
+      color: #cad5e2;
+      padding: 4rem 2rem 2rem;
+    }
+
+    .footer-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 {
+      color: white;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-col a {
+      color: #a0b3d9;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+
+    .footer-col a:hover {
+      color: white;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 3rem;
+      color: #7485a3;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation with anchor links -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">BudgetWise</div>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#about">About</a>
+        <a href="signin.html" class="signin-btn">Sign In</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Home Section -->
+   <section id="home" class="hero-section">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1>Take Control of Your Financial Future with BudgetWise</h1>
+        <p>The all-in-one smart expense tracker that helps you manage, analyze, and optimize your spending with real-time insights and intelligent budgeting tools.</p>
+        
+        <div class="hero-stats">
+          <div class="hero-stat-item">
+            <span class="hero-stat-number">50K+</span>
+            <span class="hero-stat-label">Active Users</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-number">10M+</span>
+            <span class="hero-stat-label">Transactions</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-number">₹2B+</span>
+            <span class="hero-stat-label">Tracked</span>
+          </div>
+        </div>
+         <div class="hero-buttons">
+         <button class="hero-btn-primary" onclick="window.location.href='signup.html'">
+        Create Free Account
+        </button>
+
+        <button class="hero-btn-outline" onclick="window.location.href='view demo.html'">
+        View Demo
+      </button>
+      </div>
+        
+      <div class="feature-showcase">
+          <div class="showcase-item"
+            onclick="window.location.href='analytics.html'">
+            <i class="fas fa-chart-pie"></i>
+            <span>Expense Analytics</span>
+          </div>
+          <div class="showcase-item"
+            onclick="window.location.href='alerts.html'">
+            <i class="fas fa-bell"></i>
+            <span>Budget Alerts</span>
+          </div>
+          <div class="showcase-item"
+            onclick="window.location.href='history.html'">
+            <i class="fas fa-history"></i>
+            <span>Transaction History</span>
+          </div>
+          <div class="showcase-item"
+            onclick="window.location.href='export.html'">
+            <i class="fas fa-file-export"></i>
+            <span>Export Reports</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-image">
+        <svg viewBox="0 0 400 300" width="100%" height="100%">
+          <rect width="400" height="300" fill="rgba(255,255,255,0.05)" rx="20" ry="20"/>
+          <line x1="50" y1="250" x2="350" y2="250" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+          <line x1="50" y1="200" x2="350" y2="200" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <line x1="50" y1="150" x2="350" y2="150" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <line x1="50" y1="100" x2="350" y2="100" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <line x1="50" y1="50" x2="350" y2="50" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <rect x="80" y="180" width="30" height="70" fill="rgba(255,255,255,0.6)" rx="5"/>
+          <rect x="140" y="120" width="30" height="130" fill="rgba(255,255,255,0.8)" rx="5"/>
+          <rect x="200" y="90" width="30" height="160" fill="white" rx="5"/>
+          <rect x="260" y="150" width="30" height="100" fill="rgba(255,255,255,0.7)" rx="5"/>
+          <rect x="320" y="200" width="30" height="50" fill="rgba(255,255,255,0.5)" rx="5"/>
+          <polyline points="80,220 140,150 200,120 260,180 320,200" stroke="white" stroke-width="3" fill="none"/>
+          <circle cx="100" cy="70" r="20" fill="rgba(255,255,255,0.3)"/>
+          <circle cx="300" cy="60" r="15" fill="rgba(255,255,255,0.4)"/>
+          <text x="190" y="40" fill="white" font-size="12" font-weight="bold">Real-time Analytics</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Features Section - All 10 features in same format -->
+  <section id="features" class="features-section">
+    <h2 class="section-title">Everything You Need to Manage Your Finances</h2>
+    <p class="section-subtitle">All features in one consistent, easy-to-use format</p>
+
+    <div class="features-grid">
+      <!-- 1. Smart Expense Entry -->
+      <div class="feature-card" 
+      onclick="window.location.href='add.html'">
+        <div class="feature-icon">
+          <i class="fas fa-pen"></i>
+        </div>
+        <h3>Smart Expense Entry</h3>
+        <p>Quickly add expenses with auto-categorization</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> Add expenses</li>
+          <li><i class="fas fa-check"></i> Auto-categorize</li>
+          <li><i class="fas fa-check"></i> Quick entry</li>
+        </ul>
+      </div>
+
+      <!-- 2. Edit & Delete Expenses -->
+       <div class="feature-card"
+        onclick="window.location.href='edit.html'">
+        <div class="feature-icon">
+          <i class="fas fa-edit"></i>
+        </div>
+        <h3>Edit & Delete Expenses</h3>
+        <p>Modify or remove any transaction</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> Edit expenses</li>
+          <li><i class="fas fa-check"></i> Delete expenses</li>
+          <li><i class="fas fa-check"></i> Bulk actions</li>
+        </ul>
+      </div>
+
+      <!-- 4. Real-Time Tracking -->
+      <div class="feature-card"
+        onclick="window.location.href=' real tracking.html'">
+        <div class="feature-icon">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <h3>Real-Time Tracking</h3>
+        <p>Live updates on all your transactions</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> Instant updates</li>
+          <li><i class="fas fa-check"></i> Live calculations</li>
+          <li><i class="fas fa-check"></i> Sync across devices</li>
+        </ul>
+      </div>
+
+      <!-- 5. Expense Analytics -->
+      <div class="feature-card"
+        onclick="window.location.href='analytics.html'">
+        <div class="feature-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <h3>Expense Analytics</h3>
+        <p>Visualize spending with interactive charts</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> Pie charts</li>
+          <li><i class="fas fa-check"></i> Line charts</li>
+          <li><i class="fas fa-check"></i> Bar charts</li>
+        </ul>
+      </div>
+
+      <!-- 6. Expense History -->
+      <div class="feature-card"
+        onclick="window.location.href='history.html'">
+        <div class="feature-icon">
+          <i class="fas fa-history"></i>
+        </div>
+        <h3>Expense History</h3>
+        <p>View and search all past transactions</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> Search by date</li>
+          <li><i class="fas fa-check"></i> Filter by category</li>
+          <li><i class="fas fa-check"></i> Scrollable list</li>
+        </ul>
+      </div>
+
+      <!-- 7. Category Tracking -->
+      <div class="feature-card"
+        onclick="window.location.href='category.html'">
+        <div class="feature-icon">
+          <i class="fas fa-tags"></i>
+        </div>
+        <h3>Category Tracking</h3>
+        <p>Organize expenses by category</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> 7+ categories</li>
+          <li><i class="fas fa-check"></i> Category totals</li>
+          <li><i class="fas fa-check"></i> Filter by category</li>
+        </ul>
+      </div>
+
+      <!-- 8. Budget Alerts -->
+      <div class="feature-card"
+        onclick="window.location.href='alerts.html'">
+        <div class="feature-icon">
+          <i class="fas fa-bell"></i>
+        </div>
+        <h3>Budget Alerts</h3>
+        <p>Get notified when approaching limits</p>
+        <ul class="feature-list">
+          <li><i class="fas fa-check"></i> Safe zone alerts</li>
+          <li><i class="fas fa-check"></i> Warning zone</li>
+          <li><i class="fas fa-check"></i> Danger alerts</li>
+        </ul>
+      </div>
+      <!-- 6. Export CSV / PDF -->
+        <div class="feature-card"
+         onclick="window.location.href='export.html'">
+        <div class="feature-icon">
+<i class="fas fa-file-export"></i>
+       </div>
+       <h3>Export Reports</h3>
+       <p>Download your expense reports anytime</p>
+       <ul class="feature-list">
+       <li><i class="fas fa-check"></i> Export CSV</li>
+       <li><i class="fas fa-check"></i> Export PDF</li>
+       <li><i class="fas fa-check"></i> Download expense reports</li>
+       </ul>
+       </div>
+
+  <!-- 7. Expense Comparison -->
+     <div class="feature-card" 
+      onclick="window.location.href='comparison.html'">
+     <div class="feature-icon">
+    <i class="fas fa-balance-scale"></i>
+     </div>
+   <h3>Expense Comparison</h3>
+     <p>Compare your spending patterns easily</p>
+     <ul class="feature-list">
+     <li><i class="fas fa-check"></i> Weekly comparison</li>
+      <li><i class="fas fa-check"></i> Monthly comparison</li>
+      <li><i class="fas fa-check"></i> Date-wise analysis</li>
+        </ul>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="testimonials" class="testimonials">
+    <div class="testimonials-container">
+      <h2>Trusted by Smart Budgeters Worldwide</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <i class="fas fa-quote-left"></i>
+          <p>"BudgetWise transformed how I manage my money. The real-time alerts and analytics helped me save 30% more each month."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">RK</div>
+            <div>
+              <strong>Rahul Kumar</strong>
+              <p style="font-size: 0.8rem;">Software Engineer</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <i class="fas fa-quote-left"></i>
+          <p>"The category tracking and expense comparison features are amazing. I finally understand where my money goes."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">PS</div>
+            <div>
+              <strong>Priya Sharma</strong>
+              <p style="font-size: 0.8rem;">Business Owner</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <i class="fas fa-quote-left"></i>
+          <p>"Best budgeting app I've ever used. The export feature makes tax season so much easier."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">AM</div>
+            <div>
+              <strong>Amit Mehta</strong>
+              <p style="font-size: 0.8rem;">Chartered Accountant</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="about-section">
+    <div class="about-grid">
+      <div class="about-content">
+        <h2>About BudgetWise</h2>
+        <p>We started BudgetWise with a simple mission: to help people take control of their financial lives through smart, intuitive technology.</p>
+        <p>Our team of financial experts and developers have created a platform that makes expense tracking effortless and budgeting actually enjoyable.</p>
+        
+        <div class="about-stats">
+          <div class="about-stat">
+            <span class="number">2020</span>
+            <span class="label">Founded</span>
+          </div>
+          <div class="about-stat">
+            <span class="number">50+</span>
+            <span class="label">Team Members</span>
+          </div>
+          <div class="about-stat">
+            <span class="number">4.8</span>
+            <span class="label">App Store Rating</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-image">
+        <i class="fas fa-shield-alt"></i>
+        <h3 style="font-size: 1.8rem; margin-bottom: 1rem;">Your Data is Safe</h3>
+        <p>We use enterprise-grade encryption to ensure your financial information remains private and secure.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+      <section class="cta-section">
+     <h2>Start Managing Your Expenses Today</h2>
+     <div class="cta-buttons">
+      <button class="cta-btn-white" onclick="window.location.href='signup.html'">
+     Create Free Account
+</button>
+      <button class="cta-btn-outline-white" onclick="window.location.href='view demo.html'">
+       View Demo
+</button>
+</div>
+
+</section>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h4>BudgetWise</h4>
+        <p style="color: #a0b3d9;">Smart expense tracking for smarter financial decisions.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#features">Features</a>
+        <a href="#">Pricing</a>
+        <a href="#">Dashboard</a>
+        <a href="#">Reports</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#about">About Us</a>
+        <a href="#">Blog</a>
+        <a href="#">Careers</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookie Policy</a>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <div class="social-icons">
+          <i class="fab fa-twitter"></i>
+          <i class="fab fa-linkedin"></i>
+          <i class="fab fa-github"></i>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      © 2026 BudgetWise – Smart Expense Tracker. All rights reserved.
+    </div>
+  </footer>
+</body>
+</html>

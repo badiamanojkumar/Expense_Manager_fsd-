@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Smart Expense Tracker</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* sticky navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+      border-bottom: 1px solid rgba(0,119,255,0.1);
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0b4f9c, #2b7fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      flex-wrap: wrap;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #1e293b;
+      transition: 0.2s;
+      font-size: 1rem;
+    }
+
+    .nav-links a:hover {
+      color: #1e4fd9;
+    }
+
+    .signin-btn {
+      background: #1e4fd9;
+      color: white !important;
+      padding: 0.5rem 1.4rem;
+      border-radius: 40px;
+      font-weight: 600;
+      box-shadow: 0 8px 14px -8px #1e4fd970;
+      transition: all 0.2s;
+    }
+
+    .signin-btn:hover {
+      background: #0f3cb0;
+      transform: translateY(-2px);
+    }
+
+    /* sections */
+    .section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    /* hero with live budget card */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    .hero-left {
+      flex: 1 1 400px;
+    }
+
+    .hero-left h1 {
+      font-size: 3.2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      background: linear-gradient(to right, #0b2b5c, #1f5ae0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-left p {
+      font-size: 1.2rem;
+      color: #334155;
+      margin: 1rem 0 1.8rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 2.5rem;
+      margin: 2rem 0 2.5rem;
+    }
+
+    .stat-item {
+      font-weight: 600;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1e4fd9;
+      display: block;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: #1e4fd9;
+      color: white;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 12px 20px -12px #1e4fd9;
+      transition: 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: #0f3cb0;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #1e4fd9;
+      color: #1e4fd9;
+      padding: 0.8rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-outline:hover {
+      background: #e6f0ff;
+    }
+
+    /* Right side - live budget card (static data from localStorage) */
+    .hero-right {
+      flex: 1 1 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .live-budget-card {
+      background: linear-gradient(145deg, #ffffff, #f0f7ff);
+      border-radius: 48px;
+      padding: 2.2rem 2rem;
+      box-shadow: 0 30px 40px -20px rgba(0,79,158,0.3);
+      border: 1px solid rgba(30,79,217,0.15);
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .live-budget-card:hover {
+      transform: scale(1.01);
+    }
+
+    .budget-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .budget-header i {
+      font-size: 2.2rem;
+      color: #1e4fd9;
+      background: #e8f0fe;
+      padding: 0.8rem;
+      border-radius: 24px;
+    }
+
+    .budget-header h3 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #0b2b5c;
+    }
+
+    .budget-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: 1.8rem 0;
+    }
+
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .budget-label {
+      font-weight: 500;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .budget-value {
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #1e293b;
+    }
+
+    .progress-container {
+      margin: 1.5rem 0 1rem;
+    }
+
+    .progress-bar-bg {
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 40px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1e4fd9, #4d7fff);
+      border-radius: 40px;
+      width: 0%;
+      transition: width 0.2s;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.4rem;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .alert-message {
+      background: #fff1f0;
+      color: #b91c1c;
+      padding: 0.6rem 1rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .alert-message i {
+      margin-right: 0.3rem;
+    }
+
+    /* features grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 28px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 15px 30px -12px rgba(0,67,156,0.15);
+      transition: 0.2s;
+      border: 1px solid rgba(0,119,255,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 25px 40px -12px #1e4fd9b0;
+    }
+
+    .feature-icon {
+      background: #e8f0fe;
+      width: 56px;
+      height: 56px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #1e4fd9;
+      margin-bottom: 1.4rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .feature-card{
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  cursor: pointer;
+}
+
+.feature-card:visited{
+  color: inherit;
+}
+
+.feature-card:hover{
+  text-decoration: none;
+}
+    .feature-tag {
+      font-size: 0.8rem;
+      background: #e6f0ff;
+      color: #1e4fd9;
+      padding: 0.3rem 0.8rem;
+      border-radius: 40px;
+      display: inline-block;
+      width: fit-content;
+      font-weight: 500;
+    }
+
+    /* about section */
+    .about-grid {
+      display: flex;
+      gap: 3rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .about-text {
+      flex: 1 1 300px;
+    }
+
+    .about-text h3 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #0b2b5c;
+    }
+
+    .about-stats {
+      display: flex;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    /* testimonials */
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .testimonial-card {
+      background: white;
+      border-radius: 30px;
+      padding: 2rem;
+      box-shadow: 0 12px 28px -12px rgba(0,79,158,0.2);
+    }
+
+    .testimonial-card i {
+      color: #1e4fd9;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      opacity: 0.4;
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      background: #d9e9ff;
+      border-radius: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #1e4fd9;
+    }
+
+    /* CTA */
+    .cta-section {
+      background: linear-gradient(145deg, #0b2b5c, #133e7c);
+      border-radius: 50px;
+      padding: 4rem 3rem;
+      text-align: center;
+      color: white;
+    }
+
+    .cta-section h2 {
+      font-size: 2.8rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cta-btn-light {
+      background: white;
+      color: #0b2b5c;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .cta-btn-outline-light {
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      padding: 1rem 2.5rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* footer */
+    .footer {
+      background: #0f1829;
+      color: #cad5e2;
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { color: white; margin-bottom: 1rem; }
+    .footer-col a { color: #a0b3d9; text-decoration: none; display: block; margin: 0.5rem 0; }
+    .footer-col a:hover { color: white; }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+    }
+    .copyright { text-align: center; padding-top: 3rem; color: #7485a3; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">BudgetWise</div>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#about">About</a>
+        <a href="#" class="signin-btn">Sign In</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HOME with live budget card (static demo data, updates via localStorage) -->
+    <section id="home" class="section">
+      <div class="hero">
+        <div class="hero-left">
+          <h1>Take Control of Your Money with BudgetWise</h1>
+          <p>Track expenses, plan budgets, and analyze your spending in real time with our smart expense tracking system.</p>
+          <p style="color:#475569;">BudgetWise helps you gain financial clarity: automatic insights, instant alerts, and seamless tracking.</p>
+          <div class="stats">
+            <div class="stat-item"><span class="stat-number">50K+</span> Active Users</div>
+            <div class="stat-item"><span class="stat-number">120+</span> Categories</div>
+            <div class="stat-item"><span class="stat-number">Real-Time</span> Tracking</div>
+          </div>
+          <div class="hero-buttons">
+            <button class="btn-primary" onclick="window.location.href='#features'">Explore Features</button>
+            <button class="btn-outline">View Demo</button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <!-- LIVE BUDGET CARD (monthly budget, used, remaining) - updates from localStorage -->
+          <div class="live-budget-card" id="liveBudgetCard">
+            <div class="budget-header">
+              <i class="fas fa-wallet"></i>
+              <h3>Monthly budget</h3>
+            </div>
+            <div class="budget-summary">
+              <div class="budget-row">
+                <span class="budget-label"><i class="fas fa-arrow-up"></i> Total budget</span>
+                <span class="budget-value" id="totalBudgetDisplay">$2,500</span>
+              </div>
+              <div class="budget-row">
+                <span class="budget-label"><i class="fas fa-shopping-cart"></i> Spent</span>
+                <span class="budget-value" id="spentDisplay">$0</span>
+              </div>
+              <div class="budget-row">
+                <span class="budget-label"><i class="fas fa-arrow-down"></i> Remaining</span>
+                <span class="budget-value" id="remainingDisplay">$2,500</span>
+              </div>
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="budgetProgressFill" style="width: 0%;"></div>
+              </div>
+              <div class="progress-stats">
+                <span>Used: <span id="usedPercent">0</span>%</span>
+                <span>Left: <span id="leftPercent">100</span>%</span>
+              </div>
+            </div>
+            <div class="alert-message" id="budgetAlert">
+              <i class="fas fa-exclamation-triangle"></i> Overspending! You've exceeded your budget.
+            </div>
+            <p style="font-size:0.75rem; color:#94a3b8; margin-top:1rem;">* based on sample data</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES section (10 features) -->
+    <section id="features" class="section">
+      <h2 style="font-size:2.6rem; text-align:center; margin-bottom:1rem;">Everything You Need to Manage Your Finances</h2>
+      <p style="text-align:center; color:#334155; max-width:700px; margin:0 auto 2rem;">Packed with smart tools to give you total control.</p>
+      <div class="features-grid">
+        <!-- 10 feature cards -->
+        <a href="add.html" class="feature-card">
+    <div class="feature-icon">
+        <i class="fas fa-pen"></i>
+    </div>
+
+    <h3>Smart Expense Entry</h3>
+
+    <p>Quick-add with auto-categorization and duplicate detection.</p>
+
+    <span class="feature-tag">Smart Entry</span>
+</a>
+    <a href="edit.html" class="feature-card">
+
+    <div class="feature-icon">
+        <i class="fas fa-edit"></i>
+    </div>
+
+    <h3>Edit & Delete Expenses</h3>
+
+    <p>Modify or remove any transactions instantly.</p>
+
+    <span class="feature-tag">Flexible</span>
+
+</a>
+
+        <a href="real tracking.html" class="feature-card">
+
+<div class="feature-icon">
+<i class="fas fa-bolt"></i>
+</div>
+
+<h3>Real-Time Tracking</h3>
+
+<p>Your spending updates instantly across all views.</p>
+
+<span class="feature-tag">Tracking</span>
+
+</a>
+        <a href="analytics.html" class="feature-card">
+
+<div class="feature-icon">
+<i class="fas fa-chart-line"></i>
+</div>
+
+<h3>Expense Analytics</h3>
+
+<p>Beautiful charts to understand where money goes.</p>
+
+<span class="feature-tag">Insights</span>
+
+</a>
+        <a href="history.html" class="feature-card">
+
+<div class="feature-icon">
+<i class="fas fa-history"></i>
+</div>
+
+<h3>Expense History</h3>
+
+<p>Scrollable, searchable history of every transaction.</p>
+
+<span class="feature-tag">History</span>
+
+</a>
+       <a href="category.html" class="feature-card">
+
+    <div class="feature-icon">
+        <i class="fas fa-tags"></i>
+    </div>
+
+    <h3>Category Tracking</h3>
+
+    <p>Organize expenses by 15+ customizable categories.</p>
+
+    <span class="feature-tag">Categories</span>
+
+</a>
+       <a href="alerts.html" class="feature-card">
+
+    <div class="feature-icon">
+        <i class="fas fa-bell"></i>
+    </div>
+
+    <h3>Budget Alerts</h3>
+
+    <p>Get notified when your spending approaches or exceeds your budget.</p>
+
+    <span class="feature-tag">Alerts</span>
+
+</a>
+        <a href="export.html" class="feature-card">
+
+    <div class="feature-icon">
+        <i class="fas fa-file-export"></i>
+    </div>
+
+    <h3>Export CSV / PDF</h3>
+
+    <p>Download your expense data as CSV or PDF reports.</p>
+
+    <span class="feature-tag">Export</span>
+
+</a>
+<a href="comparison.html" class="feature-card">
+
+    <div class="feature-icon">
+        <i class="fas fa-chart-bar"></i>
+    </div>
+
+    <h3>Expense Comparison</h3>
+
+    <p>Compare your spending weekly, monthly, or between custom dates to understand trends.</p>
+
+    <span class="feature-tag">Compare</span>
+
+</a>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS section -->
+    <section id="testimonials" class="section">
+      <h2 style="font-size:2.5rem; text-align:center;">Trusted by Smart Budgeters Worldwide</h2>
+      <div class="testimonial-grid">
+        <div class="testimonial-card"><i class="fas fa-quote-left"></i><p>“BudgetWise turned my chaotic finances into crystal clear tracking. I saved 20% more in three months.”</p><div class="user"><div class="avatar">JD</div> <strong>Jessie Du</strong></div></div>
+        <div class="testimonial-card"><i class="fas fa-quote-left"></i><p>“The real-time dashboard and category insights helped me cut unnecessary subscriptions. Highly recommend!”</p><div class="user"><div class="avatar">MK</div> <strong>Marcus K.</strong></div></div>
+        <div class="testimonial-card"><i class="fas fa-quote-left"></i><p>“Finally an app that makes budgeting actually feel good. The reports are a game changer.”</p><div class="user"><div class="avatar">SR</div> <strong>Samira R.</strong></div></div>
+      </div>
+    </section>
+
+    <!-- ABOUT section -->
+    <section id="about" class="section">
+      <div class="about-grid">
+        <div class="about-text">
+          <h3>About BudgetWise</h3>
+          <p style="font-size:1.1rem; color:#1e293b;">We started BudgetWise to make personal finance less stressful. Our mission is to give everyone a simple, powerful tool to track spending and save more.</p>
+          <div class="about-stats">
+            <div><strong style="color:#1e4fd9; font-size:2rem;">4.8</strong> ★★★★★ <br> App Store rating</div>
+            <div><strong style="color:#1e4fd9; font-size:2rem;">150k+</strong> <br> downloads</div>
+          </div>
+          <p>#1 finance tool for real-time expense tracking. No bank connection required – you stay in control.</p>
+        </div>
+        <div style="background: #e6f0ff; border-radius: 40px; padding: 2rem; flex:1; min-width:240px;">
+          <i class="fas fa-shield-alt" style="font-size:4rem; color:#1e4fd9;"></i>
+          <p style="margin-top:1rem;">Your data never leaves this device. Secure local storage.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="section">
+      <div class="cta-section">
+        <h2>Start Managing Your Expenses Today</h2>
+        <div class="cta-buttons">
+
+<button class="cta-btn-light" onclick="window.location.href='#features'">
+Start Tracking
+</button>
+
+<button class="cta-btn-outline-light" onclick="window.location.href='signup.html'">
+Create Free Account
+</button>
+
+</div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#features">Features</a><a href="#">Dashboard</a><a href="#">Reports</a><a href="#">Pricing</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#about">About Us</a><a href="#">Blog</a><a href="#">Careers</a><a href="#">Contact</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i><i class="fab fa-github"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker. All rights reserved.</div>
+    </footer>
+  </main>
+
+  <!-- REAL-TIME BUDGET SCRIPT (no dashboard, only static data from localStorage) -->
+  <script>
+    (function() {
+      const STORAGE_KEY = 'budgetwise_expenses';
+      const MONTHLY_BUDGET = 70000; // fixed monthly budget
+
+      // Sample default expenses (same as before, but no UI to edit them)
+      const defaultExpenses = [
+        { id: '1', date: '2025-03-19', category: 'Food', description: 'Grocery store', amount: 68.50 },
+        { id: '2', date: '2025-03-18', category: 'Transport', description: 'Monthly pass', amount: 82.30 },
+        { id: '3', date: '2025-03-17', category: 'Shopping', description: 'Amazon', amount: 45.99 },
+      ];
+
+      // Load from localStorage or use defaults (user can modify via console if they want)
+      let expenses = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultExpenses;
+
+      // Live budget card elements
+      const spentDisplay = document.getElementById('spentDisplay');
+      const remainingDisplay = document.getElementById('remainingDisplay');
+      const totalBudgetDisplay = document.getElementById('totalBudgetDisplay');
+      const budgetProgressFill = document.getElementById('budgetProgressFill');
+      const usedPercentSpan = document.getElementById('usedPercent');
+      const leftPercentSpan = document.getElementById('leftPercent');
+      const budgetAlert = document.getElementById('budgetAlert');
+
+      // Set initial total budget display
+      totalBudgetDisplay.innerText = `$${MONTHLY_BUDGET}`;
+
+      function updateBudgetWidget() {
+        const totalSpent = expenses.reduce((sum, e) => sum + e.amount, 0);
+        const remaining = MONTHLY_BUDGET - totalSpent;
+        const percentUsed = (totalSpent / MONTHLY_BUDGET) * 100;
+        const percentUsedFixed = Math.min(100, Math.round(percentUsed * 10) / 10);
+        const percentLeft = Math.max(0, 100 - percentUsedFixed);
+
+        spentDisplay.innerText = `$${totalSpent.toFixed(2)}`;
+        remainingDisplay.innerText = `$${remaining.toFixed(2)}`;
+        budgetProgressFill.style.width = `${Math.min(100, percentUsed)}%`;
+        usedPercentSpan.innerText = percentUsedFixed;
+        leftPercentSpan.innerText = percentLeft;
+
+        // Alert if overspending
+        if (totalSpent > MONTHLY_BUDGET) {
+          budgetAlert.style.display = 'block';
+        } else {
+          budgetAlert.style.display = 'none';
+        }
+      }
+
+      // Initial update
+      updateBudgetWidget();
+
+      // Optional: listen for storage changes if user edits localStorage from another tab
+      window.addEventListener('storage', function(e) {
+        if (e.key === STORAGE_KEY) {
+          try {
+            expenses = JSON.parse(e.newValue) || defaultExpenses;
+          } catch { expenses = defaultExpenses; }
+          updateBudgetWidget();
+        }
+      });
+
+      // Also allow manual refresh if user wants to simulate changes (no UI for editing)
+      // The card displays data from localStorage; if user knows how to edit via dev tools, it updates.
+    })();
+  </script>
+</body>
+</html>

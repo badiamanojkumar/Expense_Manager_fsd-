@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Expense Comparison</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Chart.js 3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .comparison-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      flex: 1;
+    }
+
+    /* header */
+    .comparison-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .comparison-header h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #0b4f9c, #2b7fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .live-badge {
+      background: #e6f0ff;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      color: #1e4fd9;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* charts grid */
+    .charts-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .chart-card {
+      background: white;
+      border-radius: 36px;
+      padding: 2rem;
+      box-shadow: 0 15px 30px -12px rgba(0,79,158,0.15);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .chart-header h2 {
+      font-size: 1.6rem;
+      color: #0b2b5c;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .insight-badge {
+      background: #e6f0ff;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      color: #1e4fd9;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+      width: 100%;
+      margin: 1rem 0;
+    }
+
+    /* custom date range section */
+    .custom-range-card {
+      background: white;
+      border-radius: 36px;
+      padding: 2rem;
+      box-shadow: 0 15px 30px -12px rgba(0,79,158,0.15);
+      margin-bottom: 2rem;
+    }
+
+    .range-title {
+      font-size: 1.6rem;
+      color: #0b2b5c;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .range-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: flex-end;
+      margin-bottom: 2rem;
+    }
+
+    .range-box {
+      flex: 1 1 250px;
+      background: #f8fafc;
+      border-radius: 32px;
+      padding: 1.5rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .range-box h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: #1e293b;
+    }
+
+    .date-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .date-field {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: white;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .date-field label {
+      font-weight: 500;
+      color: #64748b;
+      min-width: 45px;
+    }
+
+    .date-field input {
+      border: none;
+      background: transparent;
+      padding: 0.7rem 0;
+      font-size: 0.95rem;
+      outline: none;
+      width: 120px;
+    }
+
+    .range-result {
+      background: #e6f0ff;
+      border-radius: 40px;
+      padding: 1.5rem 2rem;
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .range-total {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .range-diff {
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .diff-positive {
+      color: #b91c1c;
+    }
+    .diff-negative {
+      color: #047857;
+    }
+
+    /* category chart card */
+    .category-card {
+      background: white;
+      border-radius: 36px;
+      padding: 2rem;
+      box-shadow: 0 15px 30px -12px rgba(0,79,158,0.15);
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .category-header h2 {
+      font-size: 1.6rem;
+      color: #0b2b5c;
+    }
+
+    /* footer */
+    .footer {
+      background: #0f1829;
+      color: #cad5e2;
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { color: white; margin-bottom: 1rem; }
+    .footer-col a { color: #a0b3d9; text-decoration: none; display: block; margin: 0.5rem 0; }
+    .footer-col a:hover { color: white; }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+    }
+    .copyright { text-align: center; padding-top: 3rem; color: #7485a3; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="comparison-container">
+      <!-- Header -->
+      <div class="comparison-header">
+        <h1><i class="fas fa-chart-bar" style="color:#1e4fd9;"></i> Expense Comparison</h1>
+        <div class="live-badge">
+          <i class="fas fa-circle" style="color:#10b981; font-size:0.6rem;"></i> LIVE
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <!-- Weekly Comparison -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2><i class="fas fa-calendar-week" style="color:#1e4fd9;"></i> Weekly Spending</h2>
+            <span class="insight-badge" id="weeklyInsight">Loading...</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Monthly Comparison -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2><i class="fas fa-calendar-alt" style="color:#1e4fd9;"></i> Monthly Spending</h2>
+            <span class="insight-badge" id="monthlyInsight">Loading...</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Date Range Comparison -->
+      <div class="custom-range-card">
+        <div class="range-title">
+          <i class="fas fa-sliders-h" style="color:#1e4fd9;"></i> Custom Date Range Comparison
+        </div>
+        <div class="range-inputs">
+          <!-- Range 1 -->
+          <div class="range-box">
+            <h3>Range 1</h3>
+            <div class="date-input-group">
+              <div class="date-field">
+                <label>From</label>
+                <input type="date" id="range1From">
+              </div>
+              <div class="date-field">
+                <label>To</label>
+                <input type="date" id="range1To">
+              </div>
+            </div>
+          </div>
+          <!-- Range 2 -->
+          <div class="range-box">
+            <h3>Range 2</h3>
+            <div class="date-input-group">
+              <div class="date-field">
+                <label>From</label>
+                <input type="date" id="range2From">
+              </div>
+              <div class="date-field">
+                <label>To</label>
+                <input type="date" id="range2To">
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Results -->
+        <div class="range-result" id="rangeResult">
+          <span class="range-total" id="range1Total">₹0</span>
+          <span class="range-total" id="range2Total">₹0</span>
+          <span class="range-diff" id="rangeDiff">Difference: ₹0</span>
+        </div>
+      </div>
+
+      <!-- Category Comparison -->
+      <div class="category-card">
+        <div class="category-header">
+          <i class="fas fa-chart-pie" style="font-size:2rem; color:#1e4fd9;"></i>
+          <h2>Category Distribution</h2>
+        </div>
+        <div class="chart-container" style="height:300px;">
+          <canvas id="categoryPieChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker</div>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // ========== STORAGE KEY ==========
+      const EXPENSES_KEY = 'budgetwise_expenses_simple';
+
+      // ========== GLOBALS ==========
+      let allExpenses = [];
+      let weeklyChart, monthlyChart, categoryPieChart;
+
+      // DOM elements
+      const weeklyInsight = document.getElementById('weeklyInsight');
+      const monthlyInsight = document.getElementById('monthlyInsight');
+      
+      // Range inputs
+      const range1From = document.getElementById('range1From');
+      const range1To = document.getElementById('range1To');
+      const range2From = document.getElementById('range2From');
+      const range2To = document.getElementById('range2To');
+      const range1Total = document.getElementById('range1Total');
+      const range2Total = document.getElementById('range2Total');
+      const rangeDiff = document.getElementById('rangeDiff');
+
+      // Set default dates (last 30 days)
+      const today = new Date();
+      const lastMonth = new Date();
+      lastMonth.setDate(today.getDate() - 30);
+      
+      range1From.value = lastMonth.toISOString().split('T')[0];
+      range1To.value = today.toISOString().split('T')[0];
+      
+      const twoMonthsAgo = new Date();
+      twoMonthsAgo.setDate(today.getDate() - 60);
+      range2From.value = twoMonthsAgo.toISOString().split('T')[0];
+      range2To.value = lastMonth.toISOString().split('T')[0];
+
+      // ========== LOAD EXPENSES ==========
+      function loadExpenses() {
+        const stored = localStorage.getItem(EXPENSES_KEY);
+        if (stored) {
+          try {
+            allExpenses = JSON.parse(stored) || [];
+          } catch {
+            allExpenses = [];
+          }
+        } else {
+          allExpenses = [];
+        }
+        allExpenses = allExpenses.map(exp => ({
+          ...exp,
+          amount: parseFloat(exp.amount) || 0
+        }));
+      }
+
+      // ========== WEEKLY DATA ==========
+      function getWeeklyData() {
+        const weeks = {
+          'Week 1': 0,
+          'Week 2': 0,
+          'Week 3': 0,
+          'Week 4': 0
+        };
+        allExpenses.forEach(exp => {
+          const day = new Date(exp.date).getDate();
+          if (day <= 7) weeks['Week 1'] += exp.amount;
+          else if (day <= 14) weeks['Week 2'] += exp.amount;
+          else if (day <= 21) weeks['Week 3'] += exp.amount;
+          else weeks['Week 4'] += exp.amount;
+        });
+        return weeks;
+      }
+
+      // ========== MONTHLY DATA ==========
+      function getMonthlyData() {
+        const monthly = {};
+        allExpenses.forEach(exp => {
+          const month = new Date(exp.date).toLocaleString('default', { month: 'short' });
+          monthly[month] = (monthly[month] || 0) + exp.amount;
+        });
+        // sort by month order
+        const monthsOrder = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const sorted = {};
+        monthsOrder.forEach(m => { if (monthly[m]) sorted[m] = monthly[m]; });
+        return sorted;
+      }
+
+      // ========== UPDATE CHARTS ==========
+      function updateCharts() {
+        // Weekly chart
+        const weekly = getWeeklyData();
+        const weeks = Object.keys(weekly);
+        const weekAmounts = Object.values(weekly);
+        
+        if (weeklyChart) weeklyChart.destroy();
+        const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+        weeklyChart = new Chart(weeklyCtx, {
+          type: 'bar',
+          data: {
+            labels: weeks,
+            datasets: [{
+              label: 'Spending (₹)',
+              data: weekAmounts,
+              backgroundColor: '#1e4fd9',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        // Weekly insight
+        const weekValues = Object.values(weekly);
+        if (weekValues.length >= 2) {
+          const lastWeek = weekValues[weekValues.length-1];
+          const prevWeek = weekValues[weekValues.length-2];
+          const diff = lastWeek - prevWeek;
+          if (diff > 0) weeklyInsight.innerText = `⬆ Increased by ₹${diff} from last week`;
+          else if (diff < 0) weeklyInsight.innerText = `⬇ Decreased by ₹${Math.abs(diff)} from last week`;
+          else weeklyInsight.innerText = `No change from last week`;
+        } else {
+          weeklyInsight.innerText = 'Insufficient data';
+        }
+
+        // Monthly chart
+        const monthly = getMonthlyData();
+        const months = Object.keys(monthly);
+        const monthAmounts = Object.values(monthly);
+        
+        if (monthlyChart) monthlyChart.destroy();
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        monthlyChart = new Chart(monthlyCtx, {
+          type: 'line',
+          data: {
+            labels: months,
+            datasets: [{
+              label: 'Spending (₹)',
+              data: monthAmounts,
+              borderColor: '#1e4fd9',
+              backgroundColor: 'rgba(30,79,217,0.1)',
+              tension: 0.2,
+              fill: true,
+              pointBackgroundColor: '#1e4fd9',
+              pointRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        // Monthly insight
+        if (monthAmounts.length >= 2) {
+          const lastMonth = monthAmounts[monthAmounts.length-1];
+          const prevMonth = monthAmounts[monthAmounts.length-2];
+          const diff = lastMonth - prevMonth;
+          if (diff > 0) monthlyInsight.innerText = `⬆ Increased by ₹${diff} from last month`;
+          else if (diff < 0) monthlyInsight.innerText = `⬇ Decreased by ₹${Math.abs(diff)} from last month`;
+          else monthlyInsight.innerText = `No change from last month`;
+        } else {
+          monthlyInsight.innerText = 'Insufficient data';
+        }
+
+        // Category pie chart
+        const catTotals = {};
+        allExpenses.forEach(exp => {
+          catTotals[exp.category] = (catTotals[exp.category] || 0) + exp.amount;
+        });
+        const categories = Object.keys(catTotals);
+        const catAmounts = Object.values(catTotals);
+
+        if (categoryPieChart) categoryPieChart.destroy();
+        const pieCtx = document.getElementById('categoryPieChart').getContext('2d');
+        if (categories.length === 0) {
+          categoryPieChart = new Chart(pieCtx, {
+            type: 'pie',
+            data: { labels: ['No data'], datasets: [{ data: [1], backgroundColor: ['#e2e8f0'] }] }
+          });
+        } else {
+          categoryPieChart = new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+              labels: categories,
+              datasets: [{
+                data: catAmounts,
+                backgroundColor: ['#1e4fd9', '#4d7fff', '#7ca5ff', '#a8c5ff', '#d0e0ff', '#b8d3ff', '#8cb4ff'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom' } }
+            }
+          });
+        }
+      }
+
+      // ========== UPDATE CUSTOM RANGE COMPARISON ==========
+      function updateRangeComparison() {
+        const r1From = new Date(range1From.value);
+        const r1To = new Date(range1To.value);
+        const r2From = new Date(range2From.value);
+        const r2To = new Date(range2To.value);
+
+        const total1 = allExpenses.reduce((sum, exp) => {
+          const d = new Date(exp.date);
+          return (d >= r1From && d <= r1To) ? sum + exp.amount : sum;
+        }, 0);
+
+        const total2 = allExpenses.reduce((sum, exp) => {
+          const d = new Date(exp.date);
+          return (d >= r2From && d <= r2To) ? sum + exp.amount : sum;
+        }, 0);
+
+        range1Total.innerText = `₹${total1}`;
+        range2Total.innerText = `₹${total2}`;
+        
+        const diff = total1 - total2;
+        const diffClass = diff >= 0 ? 'diff-positive' : 'diff-negative';
+        rangeDiff.innerHTML = `Difference: <span class="${diffClass}">${diff >= 0 ? '+' : ''}₹${diff}</span>`;
+      }
+
+      // ========== REFRESH ALL ==========
+      function refreshAll() {
+        loadExpenses();
+        updateCharts();
+        updateRangeComparison();
+      }
+
+      // ========== EVENT LISTENERS ==========
+      [range1From, range1To, range2From, range2To].forEach(el => {
+        el.addEventListener('change', updateRangeComparison);
+      });
+
+      // ========== REAL-TIME SYNC ==========
+      window.addEventListener('storage', (e) => {
+        if (e.key === EXPENSES_KEY) refreshAll();
+      });
+
+      let lastExpensesJson = JSON.stringify(allExpenses);
+      setInterval(() => {
+        const currentJson = localStorage.getItem(EXPENSES_KEY) || '[]';
+        if (currentJson !== lastExpensesJson) {
+          lastExpensesJson = currentJson;
+          refreshAll();
+        }
+      }, 600);
+
+      window.addEventListener('focus', refreshAll);
+
+      // ========== INIT ==========
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

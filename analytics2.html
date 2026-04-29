@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Expense Analytics</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Poppins + Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js 3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <style>
+    /* ---------- SOFT LAVENDER LIGHT THEME ---------- */
+    :root {
+      --bg-lavender: #f6f5ff;        /* light lavender background */
+      --card-white: #ffffff;           /* pure white cards */
+      --accent-purple: #8b5cf6;        /* soft purple primary */
+      --accent-gold: #fbbf24;          /* gold for highlights */
+      --text-primary: #1f2937;         /* dark gray text */
+      --text-secondary: #6b7280;        /* medium gray */
+      --border-soft: #e9e6ff;           /* soft lavender border */
+      --input-bg: #f9f8ff;              /* very light lavender for inputs */
+      --hover-purple: #7c3aed;           /* darker purple for hover */
+      --shadow-card: 0 15px 30px -12px rgba(139, 92, 246, 0.15), 0 0 0 1px rgba(139, 92, 246, 0.05);
+      --shadow-hover: 0 20px 35px -15px rgba(139, 92, 246, 0.25), 0 0 0 1px rgba(139, 92, 246, 0.15);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-lavender);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .analytics-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      flex: 1;
+    }
+
+    /* header */
+    .analytics-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .analytics-header h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-purple), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .analytics-header h1 i {
+      color: var(--accent-purple);
+    }
+
+    /* chart selector */
+    .chart-selector {
+      background: var(--card-white);
+      border-radius: 60px;
+      padding: 0.5rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      display: inline-flex;
+      gap: 0.3rem;
+    }
+
+    .chart-option {
+      background: transparent;
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .chart-option.active {
+      background: var(--accent-purple);
+      color: white;
+      box-shadow: 0 6px 12px rgba(139, 92, 246, 0.25);
+    }
+
+    .chart-option:hover:not(.active) {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--accent-purple);
+    }
+
+    /* summary cards */
+    .summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .summary-card {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 1.2rem 2rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      flex: 1 1 150px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: var(--transition);
+    }
+
+    .summary-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent-purple);
+    }
+
+    .summary-card i {
+      font-size: 2rem;
+      color: var(--accent-purple);
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.8rem;
+      border-radius: 20px;
+    }
+
+    .summary-info .label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-info .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* chart card */
+    .chart-card {
+      background: var(--card-white);
+      border-radius: 40px;
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 2rem;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .chart-header h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .live-badge {
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      color: var(--accent-purple);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .live-badge i {
+      color: #10b981;
+      font-size: 0.6rem;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 350px;
+      width: 100%;
+      margin: 1rem 0;
+    }
+
+    /* category insights grid */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.2rem;
+      margin-top: 2rem;
+    }
+
+    .insight-card {
+      background: rgba(139, 92, 246, 0.05);
+      border-radius: 28px;
+      padding: 1.2rem 1.5rem;
+      border-left: 6px solid var(--accent-purple);
+      transition: var(--transition);
+    }
+
+    .insight-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .insight-card .cat-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .insight-card .cat-amount {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .insight-card .cat-percent {
+      color: var(--accent-purple);
+      font-size: 0.9rem;
+    }
+
+    /* footer */
+    .footer {
+      background: var(--card-white);
+      color: var(--text-secondary);
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { 
+      color: var(--text-primary); 
+      margin-bottom: 1rem; 
+      font-size: 1.1rem;
+    }
+
+    .footer-col a { 
+      color: var(--text-secondary); 
+      text-decoration: none; 
+      display: block; 
+      margin: 0.5rem 0; 
+      transition: var(--transition);
+    }
+
+    .footer-col a:hover { 
+      color: var(--accent-purple); 
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .social-icons i {
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .social-icons i:hover {
+      color: var(--accent-purple);
+      transform: translateY(-3px);
+    }
+
+    .copyright { 
+      text-align: center; 
+      padding-top: 3rem; 
+      color: var(--text-secondary); 
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 2rem;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-secondary);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-lavender);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-purple);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--hover-purple);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .analytics-header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .summary-info .value {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="analytics-container">
+      <!-- Header -->
+      <div class="analytics-header">
+        <h1><i class="fas fa-chart-pie"></i> Expense Analytics</h1>
+        <div class="chart-selector" id="chartSelector">
+          <button class="chart-option active" data-chart="pie">Pie Chart</button>
+          <button class="chart-option" data-chart="line">Line Chart</button>
+          <button class="chart-option" data-chart="bar">Bar Chart</button>
+        </div>
+      </div>
+
+      <!-- Summary Cards (real data) -->
+      <div class="summary-grid">
+        <div class="summary-card">
+          <i class="fas fa-receipt"></i>
+          <div class="summary-info">
+            <div class="label">Total Expenses</div>
+            <div class="value" id="totalExpenses">₹0</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <i class="fas fa-layer-group"></i>
+          <div class="summary-info">
+            <div class="label">Categories</div>
+            <div class="value" id="categoryCount">0</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <i class="fas fa-calendar-week"></i>
+          <div class="summary-info">
+            <div class="label">This Week</div>
+            <div class="value" id="thisWeek">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Card (updates with real data) -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2 id="chartTitle">Pie Chart: Category Distribution</h2>
+          <span class="live-badge">
+            <i class="fas fa-circle"></i> live
+          </span>
+        </div>
+        <div class="chart-container">
+          <canvas id="expenseChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Category Insights Grid (real data) -->
+      <div class="insights-grid" id="categoryInsights"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker</div>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // ========== STORAGE KEY (must match other pages) ==========
+      const EXPENSES_KEY = 'budgetwise_expenses_simple';
+
+      // ========== GLOBALS ==========
+      let allExpenses = [];
+      let currentChartType = 'pie'; // pie, line, bar
+      let chartInstance = null;
+
+      // DOM elements
+      const totalExpensesEl = document.getElementById('totalExpenses');
+      const categoryCountEl = document.getElementById('categoryCount');
+      const thisWeekEl = document.getElementById('thisWeek');
+      const chartTitle = document.getElementById('chartTitle');
+      const categoryInsights = document.getElementById('categoryInsights');
+      const canvas = document.getElementById('expenseChart');
+      const ctx = canvas.getContext('2d');
+
+      // Chart selector buttons
+      const pieBtn = document.querySelector('[data-chart="pie"]');
+      const lineBtn = document.querySelector('[data-chart="line"]');
+      const barBtn = document.querySelector('[data-chart="bar"]');
+
+      // ========== LOAD REAL EXPENSES FROM LOCAL STORAGE ==========
+      function loadExpenses() {
+        const stored = localStorage.getItem(EXPENSES_KEY);
+        if (stored) {
+          try {
+            allExpenses = JSON.parse(stored) || [];
+          } catch {
+            allExpenses = [];
+          }
+        } else {
+          allExpenses = [];
+        }
+        // Ensure each expense has valid numeric amount
+        allExpenses = allExpenses.map(exp => ({
+          ...exp,
+          amount: parseFloat(exp.amount) || 0
+        }));
+      }
+
+      // ========== PROCESS DATA FOR CHARTS ==========
+
+      // Get category totals from real data
+      function getCategoryTotals() {
+        const totals = {};
+        allExpenses.forEach(exp => {
+          totals[exp.category] = (totals[exp.category] || 0) + exp.amount;
+        });
+        return totals;
+      }
+
+      // Get weekly totals
+      function getWeeklyTotals() {
+        const weeks = {
+          'Week 1': 0,
+          'Week 2': 0,
+          'Week 3': 0,
+          'Week 4': 0
+        };
+
+        allExpenses.forEach(exp => {
+          const day = new Date(exp.date).getDate();
+          if (day >= 1 && day <= 7) weeks['Week 1'] += exp.amount;
+          else if (day >= 8 && day <= 14) weeks['Week 2'] += exp.amount;
+          else if (day >= 15 && day <= 21) weeks['Week 3'] += exp.amount;
+          else if (day >= 22 && day <= 31) weeks['Week 4'] += exp.amount;
+        });
+        return weeks;
+      }
+
+      // Get current week total
+      function getThisWeekTotal() {
+        const now = new Date();
+        let weekTotal = 0;
+        allExpenses.forEach(exp => {
+          const expDate = new Date(exp.date);
+          const diffTime = now - expDate;
+          const diffDays = diffTime / (1000 * 60 * 60 * 24);
+          if (diffDays >= 0 && diffDays <= 7) {
+            weekTotal += exp.amount;
+          }
+        });
+        return weekTotal;
+      }
+
+      // Update summary cards with real data
+      function updateSummary() {
+        const total = allExpenses.reduce((sum, e) => sum + e.amount, 0);
+        const catCount = Object.keys(getCategoryTotals()).length;
+        const thisWeek = getThisWeekTotal();
+
+        totalExpensesEl.innerText = `₹${total.toLocaleString()}`;
+        categoryCountEl.innerText = catCount;
+        thisWeekEl.innerText = `₹${thisWeek.toLocaleString()}`;
+      }
+
+      // Update category insights grid with real data
+      function updateInsights() {
+        const catTotals = getCategoryTotals();
+        const total = allExpenses.reduce((sum, e) => sum + e.amount, 0);
+        
+        let html = '';
+        if (Object.keys(catTotals).length === 0) {
+          html = '<div class="no-data">No expenses yet. Add some to see insights.</div>';
+        } else {
+          Object.entries(catTotals).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
+            const percent = total > 0 ? ((amt / total) * 100).toFixed(1) : 0;
+            html += `
+              <div class="insight-card">
+                <div class="cat-name">${cat}</div>
+                <div class="cat-amount">₹${amt.toLocaleString()}</div>
+                <div class="cat-percent">${percent}% of total</div>
+              </div>
+            `;
+          });
+        }
+        categoryInsights.innerHTML = html;
+      }
+
+      // ========== CHART RENDERING ==========
+      function renderChart() {
+        if (chartInstance) chartInstance.destroy();
+
+        if (currentChartType === 'pie') {
+          chartTitle.innerText = 'Pie Chart: Category Distribution';
+          const catTotals = getCategoryTotals();
+          const categories = Object.keys(catTotals);
+          const amounts = Object.values(catTotals);
+
+          if (categories.length === 0) {
+            chartInstance = new Chart(ctx, {
+              type: 'pie',
+              data: { 
+                labels: ['No data'], 
+                datasets: [{ 
+                  data: [1], 
+                  backgroundColor: ['var(--border-soft)'],
+                  borderWidth: 0
+                }] 
+              },
+              options: { 
+                plugins: { 
+                  legend: { display: true },
+                  tooltip: { callbacks: { label: () => 'Add expenses to see data' } }
+                } 
+              }
+            });
+            return;
+          }
+
+          chartInstance = new Chart(ctx, {
+            type: 'pie',
+            data: {
+              labels: categories,
+              datasets: [{
+                data: amounts,
+                backgroundColor: ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe', '#ede9fe', '#f5f3ff', '#e9e6ff'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { color: 'var(--text-primary)' } },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ₹${ctx.raw}` } }
+              }
+            }
+          });
+        }
+        else if (currentChartType === 'line') {
+          chartTitle.innerText = 'Line Chart: Weekly Spending Trend';
+          const weekly = getWeeklyTotals();
+          const weeks = Object.keys(weekly);
+          const amounts = Object.values(weekly);
+
+          chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: weeks,
+              datasets: [{
+                label: 'Spending (₹)',
+                data: amounts,
+                borderColor: 'var(--accent-purple)',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                tension: 0.2,
+                fill: true,
+                pointBackgroundColor: 'var(--accent-purple)',
+                pointBorderColor: 'white',
+                pointRadius: 5
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { 
+                y: { beginAtZero: true, grid: { color: 'var(--border-soft)' } },
+                x: { grid: { display: false } }
+              },
+              plugins: { 
+                legend: { display: false },
+                tooltip: { callbacks: { label: (ctx) => `₹${ctx.raw}` } }
+              }
+            }
+          });
+        }
+        else if (currentChartType === 'bar') {
+          chartTitle.innerText = 'Bar Chart: Category Comparison';
+          const catTotals = getCategoryTotals();
+          const categories = Object.keys(catTotals);
+          const amounts = Object.values(catTotals);
+
+          if (categories.length === 0) {
+            chartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: { 
+                labels: ['No data'], 
+                datasets: [{ 
+                  data: [0], 
+                  backgroundColor: 'var(--border-soft)',
+                  borderRadius: 8
+                }] 
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { tooltip: { callbacks: { label: () => 'No expenses' } } }
+              }
+            });
+            return;
+          }
+
+          chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: categories,
+              datasets: [{
+                label: 'Amount (₹)',
+                data: amounts,
+                backgroundColor: 'var(--accent-purple)',
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { 
+                y: { beginAtZero: true, grid: { color: 'var(--border-soft)' } },
+                x: { grid: { display: false } }
+              },
+              plugins: { 
+                legend: { display: false },
+                tooltip: { callbacks: { label: (ctx) => `₹${ctx.raw}` } }
+              }
+            }
+          });
+        }
+      }
+
+      // ========== REFRESH ALL UI WITH REAL DATA ==========
+      function refreshAll() {
+        loadExpenses();
+        updateSummary();
+        updateInsights();
+        renderChart();
+        
+        // Save to localStorage to ensure consistency
+        localStorage.setItem(EXPENSES_KEY, JSON.stringify(allExpenses));
+      }
+
+      // ========== EVENT LISTENERS ==========
+      pieBtn.addEventListener('click', () => {
+        document.querySelectorAll('.chart-option').forEach(btn => btn.classList.remove('active'));
+        pieBtn.classList.add('active');
+        currentChartType = 'pie';
+        renderChart();
+      });
+
+      lineBtn.addEventListener('click', () => {
+        document.querySelectorAll('.chart-option').forEach(btn => btn.classList.remove('active'));
+        lineBtn.classList.add('active');
+        currentChartType = 'line';
+        renderChart();
+      });
+
+      barBtn.addEventListener('click', () => {
+        document.querySelectorAll('.chart-option').forEach(btn => btn.classList.remove('active'));
+        barBtn.classList.add('active');
+        currentChartType = 'bar';
+        renderChart();
+      });
+
+      // ========== REAL-TIME SYNC WITH LOCAL STORAGE ==========
+      window.addEventListener('storage', (e) => {
+        if (e.key === EXPENSES_KEY) {
+          refreshAll();
+        }
+      });
+
+      let lastExpensesJson = JSON.stringify(allExpenses);
+      setInterval(() => {
+        const currentJson = localStorage.getItem(EXPENSES_KEY) || '[]';
+        if (currentJson !== lastExpensesJson) {
+          lastExpensesJson = currentJson;
+          refreshAll();
+        }
+      }, 600);
+
+      window.addEventListener('focus', refreshAll);
+
+      // ========== INIT ==========
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

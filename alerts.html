@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Budget Alerts</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .alerts-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      flex: 1;
+    }
+
+    /* header */
+    .alerts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .alerts-header h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #0b4f9c, #2b7fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .live-badge {
+      background: #e6f0ff;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      color: #1e4fd9;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* budget summary cards */
+    .summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 28px;
+      padding: 1.8rem 2.2rem;
+      box-shadow: 0 15px 30px -12px rgba(0,79,158,0.15);
+      flex: 1 1 180px;
+      text-align: center;
+    }
+
+    .summary-card .label {
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .summary-card .value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* alert card */
+    .alert-card {
+      background: white;
+      border-radius: 48px;
+      padding: 2.5rem;
+      box-shadow: 0 30px 50px -20px rgba(0,79,158,0.3);
+      margin-bottom: 2rem;
+      border: 1px solid rgba(30,79,217,0.1);
+    }
+
+    .alert-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .alert-header i {
+      font-size: 2.2rem;
+      color: #1e4fd9;
+      background: #e6f0ff;
+      padding: 1rem;
+      border-radius: 30px;
+    }
+
+    .alert-header h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #0b2b5c;
+    }
+
+    .alert-message-box {
+      background: #f8fafc;
+      border-radius: 40px;
+      padding: 1.8rem 2rem;
+      margin: 1.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      border-left: 8px solid;
+      transition: all 0.2s;
+    }
+
+    .alert-message-box i {
+      font-size: 2rem;
+    }
+
+    .alert-message-box .message-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .alert-message-box .sub-text {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-top: 0.3rem;
+    }
+
+    /* progress section */
+    .progress-section {
+      margin: 2rem 0 1rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .progress-bar-bg {
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 40px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 40px;
+      width: 0%;
+      transition: width 0.3s ease, background-color 0.3s;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    /* additional info */
+    .info-note {
+      background: #e6f0ff;
+      border-radius: 40px;
+      padding: 1rem 2rem;
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: #1e293b;
+    }
+
+    /* footer */
+    .footer {
+      background: #0f1829;
+      color: #cad5e2;
+      border-radius: 40px 40px 0 0;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-col h4 { color: white; margin-bottom: 1rem; }
+    .footer-col a { color: #a0b3d9; text-decoration: none; display: block; margin: 0.5rem 0; }
+    .footer-col a:hover { color: white; }
+
+    .social-icons {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.4rem;
+      margin-top: 1rem;
+    }
+    .copyright { text-align: center; padding-top: 3rem; color: #7485a3; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="alerts-container">
+      <!-- Header -->
+      <div class="alerts-header">
+        <h1><i class="fas fa-bell" style="color:#1e4fd9;"></i> Budget Alerts</h1>
+        <div class="live-badge">
+          <i class="fas fa-circle" style="color:#10b981; font-size:0.6rem;"></i> LIVE
+        </div>
+      </div>
+
+      <!-- Budget Summary Cards (real data) -->
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="label"><i class="fas fa-wallet" style="color:#1e4fd9;"></i> Monthly Budget</div>
+          <div class="value" id="budgetDisplay">₹70,000</div>
+        </div>
+        <div class="summary-card">
+          <div class="label"><i class="fas fa-credit-card" style="color:#1e4fd9;"></i> Total Spent</div>
+          <div class="value" id="spentDisplay">₹0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label"><i class="fas fa-piggy-bank" style="color:#1e4fd9;"></i> Remaining</div>
+          <div class="value" id="remainingDisplay">₹70,000</div>
+        </div>
+      </div>
+
+      <!-- Main Alert Card -->
+      <div class="alert-card">
+        <div class="alert-header">
+          <i class="fas fa-exclamation-triangle"></i>
+          <h2>Budget Status</h2>
+        </div>
+
+        <!-- Dynamic Alert Message (changes based on spending) -->
+        <div class="alert-message-box" id="alertMessageBox">
+          <i class="fas fa-info-circle" id="alertIcon"></i>
+          <div>
+            <div class="message-text" id="alertText">Loading budget status...</div>
+            <div class="sub-text" id="alertSubtext"></div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-section">
+          <div class="progress-label">
+            <span><i class="fas fa-chart-line" style="color:#1e4fd9;"></i> Budget used</span>
+            <span id="percentUsedText">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill" style="width: 0%;"></div>
+          </div>
+          <div class="progress-stats">
+            <span>Used: <span id="usedPercent">0</span>%</span>
+            <span>Remaining: <span id="remainingPercent">100</span>%</span>
+          </div>
+        </div>
+
+        <!-- Info Note -->
+        <div class="info-note">
+          <i class="fas fa-sync-alt" style="color:#1e4fd9;"></i>
+          <span>Alerts update automatically when you add, edit, or delete expenses.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Dashboard</a><a href="#">Reports</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+        <div class="footer-col"><h4>Connect</h4><div class="social-icons"><i class="fab fa-twitter"></i><i class="fab fa-linkedin"></i></div></div>
+      </div>
+      <div class="copyright">© 2025 BudgetWise – Smart Expense Tracker</div>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // ========== STORAGE KEY (must match other pages) ==========
+      const EXPENSES_KEY = 'budgetwise_expenses_simple';
+      const MONTHLY_BUDGET = 70000; // Fixed monthly budget ₹70,000
+
+      // ========== GLOBALS ==========
+      let allExpenses = [];
+
+      // DOM elements
+      const budgetDisplay = document.getElementById('budgetDisplay');
+      const spentDisplay = document.getElementById('spentDisplay');
+      const remainingDisplay = document.getElementById('remainingDisplay');
+      
+      const alertMessageBox = document.getElementById('alertMessageBox');
+      const alertIcon = document.getElementById('alertIcon');
+      const alertText = document.getElementById('alertText');
+      const alertSubtext = document.getElementById('alertSubtext');
+      
+      const percentUsedText = document.getElementById('percentUsedText');
+      const usedPercentSpan = document.getElementById('usedPercent');
+      const remainingPercentSpan = document.getElementById('remainingPercent');
+      const progressFill = document.getElementById('progressFill');
+
+      // ========== LOAD EXPENSES FROM LOCAL STORAGE ==========
+      function loadExpenses() {
+        const stored = localStorage.getItem(EXPENSES_KEY);
+        if (stored) {
+          try {
+            allExpenses = JSON.parse(stored) || [];
+          } catch {
+            allExpenses = [];
+          }
+        } else {
+          allExpenses = [];
+        }
+        // Ensure amounts are numbers
+        allExpenses = allExpenses.map(exp => ({
+          ...exp,
+          amount: parseFloat(exp.amount) || 0
+        }));
+      }
+
+      // ========== CALCULATE TOTAL SPENT ==========
+      function getTotalSpent() {
+        return allExpenses.reduce((sum, e) => sum + e.amount, 0);
+      }
+
+      // ========== DETERMINE ALERT LEVEL AND MESSAGE ==========
+      function getAlertInfo(spent) {
+        const percent = (spent / MONTHLY_BUDGET) * 100;
+
+        if (spent > MONTHLY_BUDGET) {
+          return {
+            level: 'exceeded',
+            message: 'Budget Exceeded!',
+            subtext: `You have gone over your monthly budget by ₹${(spent - MONTHLY_BUDGET).toLocaleString()}.`,
+            color: '#b91c1c',        // red
+            bgColor: '#fff1f0',
+            icon: 'fa-exclamation-circle',
+            fillColor: '#b91c1c'
+          };
+        } else if (percent >= 90) {
+          return {
+            level: 'danger',
+            message: 'Alert: You are about to exceed your monthly budget.',
+            subtext: `You have used ${percent.toFixed(1)}% of your budget.`,
+            color: '#b91c1c',
+            bgColor: '#fff1f0',
+            icon: 'fa-exclamation-triangle',
+            fillColor: '#b91c1c'
+          };
+        } else if (percent >= 70) {
+          return {
+            level: 'warning',
+            message: 'Warning: You are close to reaching your monthly budget.',
+            subtext: `You have used ${percent.toFixed(1)}% of your budget.`,
+            color: '#b45309',          // orange
+            bgColor: '#fffbeb',
+            icon: 'fa-exclamation-circle',
+            fillColor: '#b45309'
+          };
+        } else {
+          return {
+            level: 'safe',
+            message: 'Your spending is within the safe limit.',
+            subtext: `You have used ${percent.toFixed(1)}% of your budget.`,
+            color: '#047857',          // green
+            bgColor: '#ecfdf5',
+            icon: 'fa-check-circle',
+            fillColor: '#047857'
+          };
+        }
+      }
+
+      // ========== UPDATE UI ==========
+      function refreshAlerts() {
+        loadExpenses();
+        const spent = getTotalSpent();
+        const remaining = MONTHLY_BUDGET - spent;
+        const percentUsed = (spent / MONTHLY_BUDGET) * 100;
+        const percentUsedFixed = Math.min(100, Math.round(percentUsed * 10) / 10);
+        const percentLeft = Math.max(0, 100 - percentUsedFixed);
+
+        // Update summary cards
+        budgetDisplay.innerText = `₹${MONTHLY_BUDGET.toLocaleString()}`;
+        spentDisplay.innerText = `₹${spent.toLocaleString()}`;
+        remainingDisplay.innerText = `₹${remaining.toLocaleString()}`;
+
+        // Update progress bar
+        progressFill.style.width = `${Math.min(100, percentUsed)}%`;
+        percentUsedText.innerText = `${percentUsedFixed}%`;
+        usedPercentSpan.innerText = percentUsedFixed;
+        remainingPercentSpan.innerText = percentLeft;
+
+        // Get alert info and update alert box
+        const alertInfo = getAlertInfo(spent);
+        
+        // Set colors and message
+        alertMessageBox.style.backgroundColor = alertInfo.bgColor;
+        alertMessageBox.style.borderLeftColor = alertInfo.color;
+        alertIcon.className = `fas ${alertInfo.icon}`;
+        alertIcon.style.color = alertInfo.color;
+        alertText.innerText = alertInfo.message;
+        alertText.style.color = alertInfo.color;
+        alertSubtext.innerText = alertInfo.subtext;
+        
+        // Set progress bar color
+        progressFill.style.backgroundColor = alertInfo.fillColor;
+      }
+
+      // ========== REAL-TIME SYNC ==========
+      window.addEventListener('storage', (e) => {
+        if (e.key === EXPENSES_KEY) {
+          refreshAlerts();
+        }
+      });
+
+      // Polling for same-tab changes (when add/edit/delete in same tab)
+      let lastExpensesJson = JSON.stringify(allExpenses);
+      setInterval(() => {
+        const currentJson = localStorage.getItem(EXPENSES_KEY) || '[]';
+        if (currentJson !== lastExpensesJson) {
+          lastExpensesJson = currentJson;
+          refreshAlerts();
+        }
+      }, 600);
+
+      // Refresh when page gains focus
+      window.addEventListener('focus', refreshAlerts);
+
+      // ========== INIT ==========
+      refreshAlerts();
+    })();
+  </script>
+</body>
+</html>

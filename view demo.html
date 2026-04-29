@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetWise – Demo Dashboard</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js 3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: white;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+      border-bottom: 1px solid rgba(30, 79, 217, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #1e293b;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #1e4fd9;
+    }
+
+    .signin-btn {
+      background: #1e4fd9;
+      color: white !important;
+      padding: 0.5rem 1.5rem;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 8px 14px -8px #1e4fd9;
+    }
+
+    .signin-btn:hover {
+      background: #0f3cb0;
+      color: white !important;
+    }
+
+    /* Main Container */
+    .dashboard-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 2rem 4rem;
+    }
+
+    /* Page Title */
+    .page-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+      color: #64748b;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Budget Summary Cards */
+    .budget-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .budget-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.8rem 2rem;
+      flex: 1 1 200px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      border: 1px solid #eef2f6;
+      transition: transform 0.2s;
+    }
+
+    .budget-card:hover {
+      transform: translateY(-5px);
+      border-color: #1e4fd9;
+    }
+
+    .budget-card .label {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .budget-card .label i {
+      color: #1e4fd9;
+    }
+
+    .budget-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .progress-section {
+      margin: 2rem 0 1rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .progress-bar-bg {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 30.7%; /* 21500/70000 * 100 */
+      background: linear-gradient(90deg, #1e4fd9, #4d7fff);
+      border-radius: 30px;
+    }
+
+    /* Charts Row */
+    .charts-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .charts-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      border: 1px solid #eef2f6;
+    }
+
+    .chart-card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chart-card h3 i {
+      color: #1e4fd9;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 200px;
+      width: 100%;
+    }
+
+    /* Table Card */
+    .table-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      border: 1px solid #eef2f6;
+      margin-bottom: 2.5rem;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .table-header h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      background: #e6f0ff;
+      color: #1e4fd9;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 1rem 0.5rem;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-bottom: 2px solid #eef2f6;
+    }
+
+    td {
+      padding: 1rem 0.5rem;
+      border-bottom: 1px solid #eef2f6;
+      color: #1e293b;
+    }
+
+    .category-badge {
+      background: #e6f0ff;
+      color: #1e4fd9;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .amount {
+      font-weight: 600;
+    }
+
+    /* Feature Preview Cards */
+    .feature-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 3rem 0 1.5rem;
+      text-align: center;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    @media (max-width: 900px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-preview-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      border: 1px solid #eef2f6;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .feature-preview-card:hover {
+      transform: translateY(-5px);
+      border-color: #1e4fd9;
+      box-shadow: 0 20px 40px rgba(30, 79, 217, 0.1);
+    }
+
+    .preview-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.2rem;
+    }
+
+    .preview-icon i {
+      font-size: 1.8rem;
+      color: white;
+    }
+
+    .feature-preview-card h4 {
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+      color: #1e293b;
+    }
+
+    .feature-preview-card p {
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, #1e4fd9, #4d7fff);
+      border-radius: 40px;
+      padding: 4rem 2rem;
+      text-align: center;
+      color: white;
+      margin-top: 3rem;
+    }
+
+    .cta-section h2 {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .cta-button {
+      background: white;
+      color: #1e4fd9;
+      border: none;
+      padding: 1.2rem 3rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .budget-card .value {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">BudgetWise</div>
+      <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">Features</a>
+        <a href="#" class="signin-btn">Sign In</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard Container -->
+  <div class="dashboard-container">
+    <h1 class="page-title">BudgetWise Demo Dashboard</h1>
+    <p class="page-subtitle">Explore how BudgetWise helps you track and manage your expenses</p>
+
+    <!-- Budget Summary Cards -->
+    <div class="budget-grid">
+      <div class="budget-card">
+        <div class="label"><i class="fas fa-wallet"></i> Monthly Budget</div>
+        <div class="value">₹70,000</div>
+      </div>
+      <div class="budget-card">
+        <div class="label"><i class="fas fa-credit-card"></i> Spent</div>
+        <div class="value">₹21,500</div>
+      </div>
+      <div class="budget-card">
+        <div class="label"><i class="fas fa-piggy-bank"></i> Remaining</div>
+        <div class="value">₹48,500</div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span>Budget Used: 30.7%</span>
+        <span>₹21,500 of ₹70,000</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width: 30.7%;"></div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <!-- Weekly Chart -->
+      <div class="chart-card">
+        <h3><i class="fas fa-calendar-week"></i> Weekly Spending</h3>
+        <div class="chart-container">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Category Pie Chart -->
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-pie"></i> Category Distribution</h3>
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Monthly Trend Line Chart -->
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-line"></i> Monthly Trend</h3>
+        <div class="chart-container">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3><i class="fas fa-list"></i> Recent Transactions</h3>
+        <span class="badge">4 transactions this week</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>20 Mar 2026</td>
+            <td><span class="category-badge">Food</span></td>
+            <td>Grocery Store</td>
+            <td class="amount">₹1,200</td>
+          </tr>
+          <tr>
+            <td>19 Mar 2026</td>
+            <td><span class="category-badge">Transport</span></td>
+            <td>Uber Ride</td>
+            <td class="amount">₹350</td>
+          </tr>
+          <tr>
+            <td>18 Mar 2026</td>
+            <td><span class="category-badge">Shopping</span></td>
+            <td>Amazon</td>
+            <td class="amount">₹2,300</td>
+          </tr>
+          <tr>
+            <td>17 Mar 2026</td>
+            <td><span class="category-badge">Bills</span></td>
+            <td>Electricity</td>
+            <td class="amount">₹1,800</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Feature Preview Section -->
+    <h2 class="feature-title">Powerful Features at Your Fingertips</h2>
+    <div class="features-grid">
+      <div class="feature-preview-card">
+        <div class="preview-icon">
+          <i class="fas fa-chart-pie"></i>
+        </div>
+        <h4>Expense Analytics</h4>
+        <p>Visualize spending patterns with interactive charts</p>
+      </div>
+      <div class="feature-preview-card">
+        <div class="preview-icon">
+          <i class="fas fa-tags"></i>
+        </div>
+        <h4>Category Tracking</h4>
+        <p>Organize expenses by category for better insights</p>
+      </div>
+      <div class="feature-preview-card">
+        <div class="preview-icon">
+          <i class="fas fa-bell"></i>
+        </div>
+        <h4>Budget Alerts</h4>
+        <p>Get notified when you're approaching your limits</p>
+      </div>
+      <div class="feature-preview-card">
+        <div class="preview-icon">
+          <i class="fas fa-file-export"></i>
+        </div>
+        <h4>Export Reports</h4>
+        <p>Download your data as CSV or PDF</p>
+      </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="cta-section">
+      <h2>Ready to Take Control of Your Finances?</h2>
+      <p>Join thousands of smart budgeters using BudgetWise every day</p>
+      <button class="cta-button" onclick="window.location.href='signup.html'">
+        Create Free Account <i class="fas fa-arrow-right" style="margin-left: 0.5rem;"></i>
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      © 2025 BudgetWise – Smart Expense Tracker. Demo data for illustration purposes.
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Weekly Chart
+      const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+      new Chart(weeklyCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Spending (₹)',
+            data: [3200, 2800, 4100, 3500, 5200, 1800, 900],
+            backgroundColor: '#1e4fd9',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+
+      // Category Pie Chart
+      const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+      new Chart(categoryCtx, {
+        type: 'pie',
+        data: {
+          labels: ['Food', 'Shopping', 'Bills', 'Transport', 'Entertainment'],
+          datasets: [{
+            data: [5200, 6800, 4300, 2900, 2300],
+            backgroundColor: ['#1e4fd9', '#4d7fff', '#7ca5ff', '#a8c5ff', '#d0e0ff'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+
+      // Monthly Trend Line Chart
+      const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+      new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Monthly Spending',
+            data: [45000, 52000, 48000, 58000, 51000, 21500],
+            borderColor: '#1e4fd9',
+            backgroundColor: 'rgba(30, 79, 217, 0.1)',
+            tension: 0.3,
+            fill: true,
+            pointBackgroundColor: '#1e4fd9',
+            pointBorderColor: 'white',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
